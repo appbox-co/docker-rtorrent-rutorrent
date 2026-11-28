@@ -121,3 +121,22 @@ wrote and put back autodl.cfg, both answered 401 without the login, and the
 runtime, login and autodl send checks passed; the control on 5.3.15.13 saw
 404 from both URLs. The browser test was not repeated: the two URLs the
 buttons call and the responses they get are the ones the gate checks.
+
+## Release
+
+Release build: `docker build --builder default --pull --no-cache --platform linux/amd64 -f Dockerfile.autodl-backup-restore -t repo.cylo.net/rutorrent:5.3.15.14-0.16.24 .`
+on builder.grant from the exact pushed commit
+`ad22ac8b76ee48e30c5c987de3a10375057eaaae`.
+`release/verify-autodl-backup-restore-image.sh` passed in release mode with the
+second trial's results. The registry reported the tag absent before and after
+the checks, and the first push succeeded.
+
+## Published
+
+- `repo.cylo.net/rutorrent:5.3.15.14-0.16.24`
+- Digest: `sha256:2edd4f8b0ce0a917c0c21a37f93f65eeadb59e333247fa03dffc606c2c641e02`
+  (OCI index: linux/amd64 `sha256:0e0ba56ab0553473ddd01ce13660614fe05da6557045f1fb4c8948eec0bea9c2` plus attestation)
+
+Catalogue: cylo-api `migrations/20261128_rutorrent_5_3_15_14.sql` (admin-only,
+not default) and `..._publish.sql`.
+
