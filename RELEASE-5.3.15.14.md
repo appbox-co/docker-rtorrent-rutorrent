@@ -28,15 +28,15 @@ with one change to the nginx template `rootfs/tpls/etc/nginx/conf.d/rutorrent.co
 5.3.15.13; `03-config.sh` renders it at start):
 
 ```nginx
-location ^~ /plugins/autodl-irssi/ {
-    rewrite ^/plugins/autodl-irssi/(getfile|writeconfig)\.php$ /plugins/autodl-rutorrent/$1.php last;
-    return 404;
-}
+rewrite ^/plugins/autodl-irssi/(getfile|writeconfig)\.php$ /plugins/autodl-rutorrent/$1.php last;
 ```
 
-The rewrite is internal, so the server's basic auth still applies, and any
-other `plugins/autodl-irssi/` URL is still 404. `^~` stops nginx from
-matching the regex `\.php$` location first.
+It sits at server level, so it runs before nginx picks a location. The
+rewrite is internal: the query string is kept, the `\.php$` location runs the
+real script, and the server's basic auth still applies. Nothing else under
+`plugins/autodl-irssi/` is affected, so a customer's own copy of the plugin
+under that name (`03-config.sh` copies custom plugins from
+`/torrents/config/rutorrent/plugins/`) keeps its other files.
 
 Fixing the two URLs in the script instead would not reach customers right
 away. ruTorrent loads plugin scripts with `?v=` plus its own version, which
@@ -52,8 +52,9 @@ those of 5.3.15.13. Customers need no action after updating.
 `release/verify-autodl-backup-restore-image.sh` with
 `release/autodl-backup-check.py`:
 
-- the filesystem: only the template's checksum differs from 5.3.15.13, and
-  it is identical to the repository file;
+- the filesystem: only the template's checksum differs from 5.3.15.13, it
+  is identical to the repository file, and compared with 5.3.15.13's copy it
+  only adds lines, the rewrite among them;
 - `works`: Backup returns autodl.cfg as a download, byte for byte; Restore
   writes an uploaded autodl.cfg with an added filter through autodl, then
   the original again, leaving the file and its owner as they were; both
@@ -96,3 +97,18 @@ unchanged script (the Restore form still posts to
 - Restore: choosing a copy of autodl.cfg with one extra filter and clicking
   Restore posted to `plugins/autodl-irssi/writeconfig.php` (200), and
   autodl.cfg then had four filters, including the restored one.
+
+## Review
+
+Two reviewers who did not write the change, Claude Opus 5.5 and Claude
+Sonnet 5.5, both suggested replacing the first version's
+`location ^~ /plugins/autodl-irssi/ { rewrite ...; return 404; }` with one
+server-level `rewrite`. Opus pointed out that the location also took over
+every other URL under that prefix, so a customer who had installed
+autodl-rutorrent themselves under upstream's folder name would have lost
+its other files. Changed (the trial and browser test above ran on the first
+version; the gate was run again on the new one, below). Opus also noted that
+the gate compared the template with the repository file but not with
+5.3.15.13's copy; it now also requires that diff to add lines only, with the
+rewrite among them.
+

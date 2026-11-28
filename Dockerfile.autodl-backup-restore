@@ -7,10 +7,10 @@
 # plugins/autodl-rutorrent, so both requests returned 404 and nothing
 # happened (ticket 816797). ruTorrent tags plugin scripts with its own
 # version (?v=5315 on every 5.3.15.x image), so browsers keep the cached
-# script across image updates and a script fix would not reach them. The
-# rule in the nginx template serves those two URLs from the right folder
-# instead; any other plugins/autodl-irssi/ URL still returns 404, and basic
-# auth applies as before.
+# script across image updates and a script fix would not reach them. A
+# server-level rewrite in the nginx template sends just those two URLs to
+# the right folder instead; basic auth applies as before, and nothing else
+# under plugins/autodl-irssi/ is touched.
 #
 # Starting from the 5.3.15.13 digest keeps rTorrent, libtorrent, ruTorrent,
 # the plugins, PHP and every Alpine package exactly as deployed. Only the

@@ -28,6 +28,8 @@ RUTORRENT_REVISION="fe468360f94b02def11bbf67b16316bbe8081380"
 PHP_VERSION="8.5.13"
 TPL_PATH="/tpls/etc/nginx/conf.d/rutorrent.conf"
 TPL_SOURCE="rootfs/tpls/etc/nginx/conf.d/rutorrent.conf"
+# The template line that serves autodl-irssi's Backup and Restore URLs.
+REWRITE_LINE='    rewrite ^/plugins/autodl-irssi/(getfile|writeconfig)\.php$ /plugins/autodl-rutorrent/$1.php last;'
 EXTRA_LAYERS=1
 HEALTH_TIMEOUT=900
 
@@ -306,7 +308,14 @@ cmp -s "$work_dir/fs-added" "$work_dir/fs-expected-added" \
     || { diff "$work_dir/fs-expected-added" "$work_dir/fs-added" >&2 || true; fail "unexpected filesystem additions or changes"; }
 cmp -s "$work_dir/fs-removed" "$work_dir/fs-expected-removed" \
     || { diff "$work_dir/fs-expected-removed" "$work_dir/fs-removed" >&2 || true; fail "unexpected filesystem removals or changes"; }
-grep -q '^    location ^~ /plugins/autodl-irssi/ {$' "$repo_dir/$TPL_SOURCE" || fail "$TPL_SOURCE has no autodl-irssi location"
+grep -qxF "$REWRITE_LINE" "$repo_dir/$TPL_SOURCE" || fail "$TPL_SOURCE has no autodl-irssi rewrite"
+# The template may only gain lines: nothing of 5.3.15.13's copy is removed or
+# changed, and the rewrite is among the added lines.
+in_image "$BASE_REF" cat "$TPL_PATH" > "$work_dir/tpl-base"
+diff "$work_dir/tpl-base" "$repo_dir/$TPL_SOURCE" > "$work_dir/tpl-diff" || true
+grep -q '^<' "$work_dir/tpl-diff" && { cat "$work_dir/tpl-diff" >&2; fail "$TPL_SOURCE removes or changes lines of $BASE_NAME's template"; }
+grep -qxF "> $REWRITE_LINE" "$work_dir/tpl-diff" || fail "the rewrite is not an added line"
+echo "template: $(grep -c '^>' "$work_dir/tpl-diff") lines added to $BASE_NAME's, none removed or changed"
 echo "$(wc -l < "$work_dir/image-fs") entries; only $TPL_PATH changed (identical to $TPL_SOURCE; owner and mode as in $BASE_NAME)"
 
 PASSWORD=$(od -An -N18 -tx1 /dev/urandom | tr -d ' \n')

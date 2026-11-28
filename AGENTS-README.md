@@ -395,11 +395,12 @@ from the 5.3.15.13 digest and copies only the nginx template
 (`/tpls/etc/nginx/conf.d/rutorrent.conf`, root:root 664 as before). autodl-rutorrent's
 Backup and Restore buttons call `plugins/autodl-irssi/getfile.php` and `writeconfig.php`,
 upstream's folder name; this image installs the plugin as `plugins/autodl-rutorrent`, so
-both returned 404. A `location ^~ /plugins/autodl-irssi/` rewrites just those two to the
-real folder; it is in nginx rather than the script because ruTorrent tags plugin scripts
-with its own version and browsers keep them across image updates. Release gate:
+both returned 404. A server-level `rewrite` sends just those two to the real folder; it is
+in nginx rather than the script because ruTorrent tags plugin scripts with its own version
+and browsers keep them across image updates. Release gate:
 `release/verify-autodl-backup-restore-image.sh <image>` (filesystem identical to 5.3.15.13
-except the template; `release/autodl-backup-check.py works` downloads autodl.cfg, restores
+except the template, which may only gain lines; `release/autodl-backup-check.py works`
+downloads autodl.cfg, restores
 it twice through autodl and checks 401 without the login and 404 for any other
 `autodl-irssi/` URL; on 5.3.15.13 `broken` must see 404s). Details in `RELEASE-5.3.15.14.md`.
 
