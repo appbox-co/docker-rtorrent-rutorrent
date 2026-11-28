@@ -62,3 +62,37 @@ those of 5.3.15.13. Customers need no action after updating.
   is unchanged;
 - the 5.3.15.13 runtime, login and autodl send checks, on a fresh install,
   after a restart and after an upgrade from 5.3.15.13 on the same volumes.
+
+## Build and gate
+
+Trial on builder.grant from a `git archive` of the pushed commit `2d3a203`
+(`local/rutorrent-trial:5.3.15.14-3fdf1e`):
+`docker build --builder default --pull --no-cache --platform linux/amd64 -f Dockerfile.autodl-backup-restore`,
+then `release/verify-autodl-backup-restore-image.sh` in trial mode. It passed:
+
+- 5.3.15.13's 42 layers plus one, with labels, entrypoint, healthcheck and
+  environment unchanged;
+- of 33,580 filesystem entries, only the template's checksum changed, and it
+  is identical to the repository file;
+- fresh install and restart: runtime and login checks, `works` (Backup
+  returned autodl.cfg as a download, Restore wrote and put back autodl.cfg
+  through autodl, 401 without the login, 404 for `init.js`) and autodl's
+  send check;
+- upgrade from 5.3.15.13 on the same volumes: the control saw 404 from both
+  URLs and an unchanged autodl.cfg; after the upgrade the session, data,
+  theme and autodl.cfg were unchanged and every check passed;
+- the registry reported `repo.cylo.net/rutorrent:5.3.15.14-0.16.24` absent
+  (MANIFEST_UNKNOWN) before and after.
+
+## Browser test
+
+The trial image behind an nginx that adds a test login, opened over an SSH
+tunnel, with three filters in autodl.cfg. The page ran autodl-rutorrent's
+unchanged script (the Restore form still posts to
+`plugins/autodl-irssi/writeconfig.php`), as a customer's cached copy would:
+
+- Backup: `GET plugins/autodl-irssi/getfile.php?file=autodl.cfg` returned 200
+  and the browser handed the attachment to its downloader;
+- Restore: choosing a copy of autodl.cfg with one extra filter and clicking
+  Restore posted to `plugins/autodl-irssi/writeconfig.php` (200), and
+  autodl.cfg then had four filters, including the restored one.
