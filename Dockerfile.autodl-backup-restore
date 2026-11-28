@@ -1,0 +1,28 @@
+# ruTorrent 5.3.15.14: the published 5.3.15.13 image with an nginx rule that
+# makes autodl-irssi's Backup and Restore buttons work.
+#
+# autodl-rutorrent's AutodlIrssiTab.js hard-codes plugins/autodl-irssi/ for
+# those two buttons (getfile.php?file=autodl.cfg and writeconfig.php), the
+# folder name upstream installs the plugin under. This image installs it as
+# plugins/autodl-rutorrent, so both requests returned 404 and nothing
+# happened (ticket 816797). ruTorrent tags plugin scripts with its own
+# version (?v=5315 on every 5.3.15.x image), so browsers keep the cached
+# script across image updates and a script fix would not reach them. The
+# rule in the nginx template serves those two URLs from the right folder
+# instead; any other plugins/autodl-irssi/ URL still returns 404, and basic
+# auth applies as before.
+#
+# Starting from the 5.3.15.13 digest keeps rTorrent, libtorrent, ruTorrent,
+# the plugins, PHP and every Alpine package exactly as deployed. Only the
+# template changes, with the 5.3.15.13 file's owner and mode.
+# release/verify-autodl-backup-restore-image.sh is the release gate.
+#
+# Release build (dedicated builder, from the exact pushed commit):
+#   docker build --builder default --pull --no-cache --platform linux/amd64 \
+#     -f Dockerfile.autodl-backup-restore -t repo.cylo.net/rutorrent:5.3.15.14-0.16.24 .
+
+FROM repo.cylo.net/rutorrent@sha256:7fac83a0da35de7a1380c385d9c862daaca3790e3ed4dfbd8609054cf8d67d92
+
+LABEL io.appbox.rutorrent.base-image="repo.cylo.net/rutorrent@sha256:7fac83a0da35de7a1380c385d9c862daaca3790e3ed4dfbd8609054cf8d67d92"
+
+COPY --chmod=664 rootfs/tpls/etc/nginx/conf.d/rutorrent.conf /tpls/etc/nginx/conf.d/rutorrent.conf

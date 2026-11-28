@@ -25,7 +25,9 @@ users, additional plugins, and a custom mobile ruTorrent UI.
   (`-f Dockerfile.autodl-rt-address`), `5.3.15.12-0.16.24`, with File
   Manager 1.6.0 (`-f Dockerfile.filemanager-1.6.0`), and `5.3.15.13-0.16.24`,
   which versions File Manager's module URLs
-  (`-f Dockerfile.filemanager-module-urls`); see below.
+  (`-f Dockerfile.filemanager-module-urls`), and `5.3.15.14-0.16.24`, which
+  makes autodl-irssi's Backup and Restore buttons work
+  (`-f Dockerfile.autodl-backup-restore`); see below.
 - Base runtime: `crazymax/alpine-s6:3.24-3.2.3.0`
 - rTorrent / libtorrent: `0.16.24`
 - ruTorrent: `5.3.15` (upstream commit `fe468360f94b02def11bbf67b16316bbe8081380`, catalogue `5.3.15.4`)
@@ -384,6 +386,28 @@ docker build --builder default --pull --no-cache --platform linux/amd64 \
   -f Dockerfile.filemanager-module-urls -t repo.cylo.net/rutorrent:5.3.15.13-0.16.24 . && \
   release/verify-filemanager-module-urls-image.sh repo.cylo.net/rutorrent:5.3.15.13-0.16.24 && \
   docker push repo.cylo.net/rutorrent:5.3.15.13-0.16.24
+```
+
+## autodl Backup and Restore (5.3.15.14)
+
+`Dockerfile.autodl-backup-restore` builds catalogue `5.3.15.14` / tag `5.3.15.14-0.16.24`
+from the 5.3.15.13 digest and copies only the nginx template
+(`/tpls/etc/nginx/conf.d/rutorrent.conf`, root:root 664 as before). autodl-rutorrent's
+Backup and Restore buttons call `plugins/autodl-irssi/getfile.php` and `writeconfig.php`,
+upstream's folder name; this image installs the plugin as `plugins/autodl-rutorrent`, so
+both returned 404. A `location ^~ /plugins/autodl-irssi/` rewrites just those two to the
+real folder; it is in nginx rather than the script because ruTorrent tags plugin scripts
+with its own version and browsers keep them across image updates. Release gate:
+`release/verify-autodl-backup-restore-image.sh <image>` (filesystem identical to 5.3.15.13
+except the template; `release/autodl-backup-check.py works` downloads autodl.cfg, restores
+it twice through autodl and checks 401 without the login and 404 for any other
+`autodl-irssi/` URL; on 5.3.15.13 `broken` must see 404s). Details in `RELEASE-5.3.15.14.md`.
+
+```bash
+docker build --builder default --pull --no-cache --platform linux/amd64 \
+  -f Dockerfile.autodl-backup-restore -t repo.cylo.net/rutorrent:5.3.15.14-0.16.24 . && \
+  release/verify-autodl-backup-restore-image.sh repo.cylo.net/rutorrent:5.3.15.14-0.16.24 && \
+  docker push repo.cylo.net/rutorrent:5.3.15.14-0.16.24
 ```
 
 ## Build And Release
