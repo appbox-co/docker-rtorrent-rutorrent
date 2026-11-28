@@ -140,3 +140,21 @@ the checks, and the first push succeeded.
 Catalogue: cylo-api `migrations/20261128_rutorrent_5_3_15_14.sql` (admin-only,
 not default) and `..._publish.sql`.
 
+
+## Canary
+
+2026-11-28 on grant, instance 267139 (`rutorrent.grant.appboxes.co`), in Chrome
+through the Appbox proxy:
+
+1. Installed 5.3.15.13. On the autodl-irssi tab, Backup requested
+   `plugins/autodl-irssi/getfile.php?file=autodl.cfg` (404) and Restore, with
+   a file chosen, posted to `plugins/autodl-irssi/writeconfig.php` (404);
+   autodl.cfg was unchanged. This is the ticket's fault.
+2. Switched the instance to 5.3.15.14 from its page (about 4 minutes) and
+   reloaded ruTorrent. The plugin script was unchanged; the Restore form
+   still posts to `plugins/autodl-irssi/writeconfig.php`.
+3. Backup's URL returned 200 with autodl.cfg (66 bytes; fetched by script
+   rather than the button, so no file was saved to the operator's Downloads).
+4. Restore with a copy of autodl.cfg plus one filter posted to
+   `plugins/autodl-irssi/writeconfig.php` (200), and autodl.cfg then held the
+   restored filter. No console errors.
