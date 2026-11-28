@@ -106,9 +106,18 @@ Sonnet 5.5, both suggested replacing the first version's
 server-level `rewrite`. Opus pointed out that the location also took over
 every other URL under that prefix, so a customer who had installed
 autodl-rutorrent themselves under upstream's folder name would have lost
-its other files. Changed (the trial and browser test above ran on the first
-version; the gate was run again on the new one, below). Opus also noted that
+its other files. Changed in `c8efb5f`. The trial and browser test above ran on the first
+version; the gate's second trial, below, ran on the new one. Opus also noted that
 the gate compared the template with the repository file but not with
 5.3.15.13's copy; it now also requires that diff to add lines only, with the
 rewrite among them.
 
+Second trial, on `c8efb5f` (`local/rutorrent-trial:5.3.15.14-6c2c89`), with the
+server-level rewrite and the new template check: passed. 5.3.15.13's 42 layers
+plus one; only the template changed, adding 6 lines to 5.3.15.13's and
+removing or changing none; on a fresh install, after a restart and after an
+upgrade from 5.3.15.13, Backup returned autodl.cfg as a download, Restore
+wrote and put back autodl.cfg, both answered 401 without the login, and the
+runtime, login and autodl send checks passed; the control on 5.3.15.13 saw
+404 from both URLs. The browser test was not repeated: the two URLs the
+buttons call and the responses they get are the ones the gate checks.
