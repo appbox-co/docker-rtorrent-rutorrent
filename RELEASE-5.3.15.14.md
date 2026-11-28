@@ -158,3 +158,14 @@ through the Appbox proxy:
 4. Restore with a copy of autodl.cfg plus one filter posted to
    `plugins/autodl-irssi/writeconfig.php` (200), and autodl.cfg then held the
    restored filter. No console errors.
+
+## Published as the default
+
+appbox-co/cylo-api#316 merged (858677b2), and `20261128_rutorrent_5_3_15_14_publish.sql`
+was applied at 2026-11-28 22:42:14 UTC. 5.3.15.14 (row 1630) is the default in place
+of 5.3.15.13; 5.3.15.12 and 5.3.15.10 stay admin-only and older versions stay enabled.
+Instances are offered the update (latest_ver 5.3.15.14 on 5.3.15.7 and 5.3.15.13
+samples). No fleet update was run. The ticket's customer (instance 78313) was
+updated to 5.3.15.14 at their request's resolution: healthy, rewrite rendered,
+filters and theme unchanged, Backup URL 401 without the login. The grant canary
+was uninstalled afterwards (no container or app directory left).
