@@ -19,6 +19,7 @@ The last line printed is a JSON summary.
 import base64
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -88,8 +89,9 @@ def check_fixed():
         saved = handle.read()
     try:
         select_theme("club-QuickBox")
-        plugins = served("/php/getplugins.php")
-        if b'theWebUI.theme = "club-QuickBox";' not in plugins or QB_LOADER not in plugins:
+        # getplugins.php strips whitespace from the scripts it hands out.
+        plugins = re.sub(rb"\s+", b"", served("/php/getplugins.php"))
+        if b'theWebUI.theme="club-QuickBox";' not in plugins or re.sub(rb"\s+", b"", QB_LOADER) not in plugins:
             fail("php/getplugins.php does not hand out club-QuickBox's plugins.css loader")
     finally:
         # Put the selected theme back byte for byte; writing in place keeps
