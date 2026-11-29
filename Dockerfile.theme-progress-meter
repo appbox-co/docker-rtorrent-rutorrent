@@ -1,0 +1,31 @@
+# ruTorrent 5.3.15.15: the published 5.3.15.14 image where each theme draws
+# its own progress bar again.
+#
+# Until now the startup script (scripts/patch-rutorrent-stable-progress.py)
+# appended the Appbox theme's bar to ruTorrent's css/stable.css, which every
+# theme loads, and club-QuickBox's plugins.css forced every bar to 96% wide
+# and solid green (ticket 816797). The Appbox rules move to the Appbox
+# theme's own stable.css, which the theme plugin loads for that theme only;
+# the startup script keeps its stable.js changes and no longer touches
+# css/stable.css. club-QuickBox loses the 96% rule, and its init.js requests
+# plugins.css under a new URL, because ruTorrent tags theme CSS with its own
+# version (?v=5315 on every 5.3.15.x image) and browsers would otherwise keep
+# the cached copy.
+#
+# Starting from the 5.3.15.14 digest keeps rTorrent, libtorrent, ruTorrent,
+# the plugins, PHP, nginx and every Alpine package exactly as deployed. The
+# four files keep 5.3.15.14's owner and mode (root:root 664), and the new
+# file gets the same. release/verify-theme-progress-meter-image.sh is the
+# release gate.
+#
+# Release build (dedicated builder, from the exact pushed commit):
+#   docker build --builder default --pull --no-cache --platform linux/amd64 \
+#     -f Dockerfile.theme-progress-meter -t repo.cylo.net/rutorrent:5.3.15.15-0.16.24 .
+
+FROM repo.cylo.net/rutorrent@sha256:2edd4f8b0ce0a917c0c21a37f93f65eeadb59e333247fa03dffc606c2c641e02
+
+LABEL io.appbox.rutorrent.base-image="repo.cylo.net/rutorrent@sha256:2edd4f8b0ce0a917c0c21a37f93f65eeadb59e333247fa03dffc606c2c641e02"
+
+COPY --chmod=664 scripts/patch-rutorrent-stable-progress.py /usr/local/bin/patch-rutorrent-stable-progress.py
+COPY --chmod=664 rootfs/var/www/rutorrent/plugins/theme/themes/appbox/stable.css /var/www/rutorrent/plugins/theme/themes/appbox/stable.css
+COPY --chmod=664 rootfs/var/www/rutorrent/plugins/theme/themes/club-QuickBox/init.js rootfs/var/www/rutorrent/plugins/theme/themes/club-QuickBox/plugins.css /var/www/rutorrent/plugins/theme/themes/club-QuickBox/

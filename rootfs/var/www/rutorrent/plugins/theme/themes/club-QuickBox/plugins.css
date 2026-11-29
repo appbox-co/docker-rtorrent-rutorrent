@@ -84,13 +84,6 @@
 	line-height: 18px;
 }
 
-.meter-value {
-    background-color: #1e824c !important;
-    border: #1e824c;
-    border-radius: 12px;
-    width: 96% !important;
-}
-
 /* Graph Tab Styling */
 div.graph_tab {
 	color: #282828;

@@ -27,7 +27,9 @@ users, additional plugins, and a custom mobile ruTorrent UI.
   which versions File Manager's module URLs
   (`-f Dockerfile.filemanager-module-urls`), and `5.3.15.14-0.16.24`, which
   makes autodl-irssi's Backup and Restore buttons work
-  (`-f Dockerfile.autodl-backup-restore`); see below.
+  (`-f Dockerfile.autodl-backup-restore`), and `5.3.15.15-0.16.24`, where
+  each theme draws its own progress bar (`-f Dockerfile.theme-progress-meter`);
+  see below.
 - Base runtime: `crazymax/alpine-s6:3.24-3.2.3.0`
 - rTorrent / libtorrent: `0.16.24`
 - ruTorrent: `5.3.15` (upstream commit `fe468360f94b02def11bbf67b16316bbe8081380`, catalogue `5.3.15.4`)
@@ -409,6 +411,27 @@ docker build --builder default --pull --no-cache --platform linux/amd64 \
   -f Dockerfile.autodl-backup-restore -t repo.cylo.net/rutorrent:5.3.15.14-0.16.24 . && \
   release/verify-autodl-backup-restore-image.sh repo.cylo.net/rutorrent:5.3.15.14-0.16.24 && \
   docker push repo.cylo.net/rutorrent:5.3.15.14-0.16.24
+```
+
+## Each theme draws its own progress bar (5.3.15.15)
+
+`Dockerfile.theme-progress-meter` builds catalogue `5.3.15.15` / tag `5.3.15.15-0.16.24`
+from the 5.3.15.14 digest. The Appbox theme's table progress bar rules move from the
+startup script, which appended them to ruTorrent's `css/stable.css` for every theme, to
+`plugins/theme/themes/appbox/stable.css`, which the theme plugin loads for the Appbox
+theme only. club-QuickBox's `plugins.css` loses `.meter-value { width: 96% !important }`,
+and its `init.js` requests `plugins.css?appbox=5.3.15.15`: theme CSS is tagged with
+ruTorrent's version, so change that value whenever club-QuickBox's `plugins.css` changes.
+Release gate: `release/verify-theme-progress-meter-image.sh <image>` (filesystem identical
+to 5.3.15.14 except those four files; `release/progress-meter-check.py fixed` checks the
+served CSS and the `init.js` that `php/getplugins.php` hands out, and `control` the old
+rules on 5.3.15.14). Details in `RELEASE-5.3.15.15.md`.
+
+```bash
+docker build --builder default --pull --no-cache --platform linux/amd64 \
+  -f Dockerfile.theme-progress-meter -t repo.cylo.net/rutorrent:5.3.15.15-0.16.24 . && \
+  release/verify-theme-progress-meter-image.sh repo.cylo.net/rutorrent:5.3.15.15-0.16.24 && \
+  docker push repo.cylo.net/rutorrent:5.3.15.15-0.16.24
 ```
 
 ## Build And Release
