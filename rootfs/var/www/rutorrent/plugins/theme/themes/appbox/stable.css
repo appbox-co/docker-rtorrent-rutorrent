@@ -5,6 +5,10 @@
  * theme's style.css, so these rules apply to the Appbox theme only. Other
  * themes draw their own progress bars. Until 5.3.15.15 the startup script
  * appended these rules to css/stable.css, which gave every theme this bar.
+ *
+ * styles/appbox-input.css, compiled into style.css, has an older copy of the
+ * same blocks. This file loads after style.css and wins wherever they
+ * differ, so change the progress bar here.
  */
 .stable,
 .stable table,

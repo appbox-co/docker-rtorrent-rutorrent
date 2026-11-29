@@ -42,24 +42,38 @@ with four files (`Dockerfile.theme-progress-meter`), all root:root 664 as in
   own file.
 - club-QuickBox's `plugins.css` loses the 96% rule.
 - club-QuickBox's `init.js` requests `plugins.css` as
-  `plugins.css?appbox=5.3.15.15&v=5315`.
+  `plugins.css?appbox=5.3.15.15&v=5315`, and points the page's
+  `css/stable.css` link at `css/stable.css?appbox=5.3.15.15&v=5315`.
 
-The last change is for browsers. ruTorrent tags theme CSS with its own
-version (`?v=5315` on every 5.3.15.x image), and neither the image's nginx
-nor the Appbox proxy sends Cache-Control, so Chrome keeps a file for 10% of
-its age. club-QuickBox's `plugins.css` is dated 19 October, so a copy fetched
-today would stay in use for about four days. A theme's `init.js` reaches
-browsers inside `php/getplugins.php`, which is revalidated on every load, and
-the theme plugin requests `plugins.css` after it runs, so the new URL takes
-effect on the first load after the update. `style.css` and `stable.css` are
-requested before `init.js` runs; they are unchanged.
+The last change is for browsers. ruTorrent tags its CSS with its own version
+(`?v=5315` on every 5.3.15.x image), and neither the image's nginx nor the
+Appbox proxy sends Cache-Control, so Chrome keeps a file for 10% of its age
+when it was fetched. club-QuickBox's `plugins.css` is dated 19 October, so a
+copy fetched today would stay in use for about four days. 5.3.15.14 rewrote
+`css/stable.css` at each container's first start, so a cached copy stays in
+use for a few hours after a recent update and for days on a container that
+ran for weeks. With either stale copy, club-QuickBox kept the indigo bar or
+the 96% green one, with the label pushed right.
 
-`css/stable.css` keeps its URL. In 5.3.15.14 the startup script rewrote it at
-each container's first start, so a cached copy stays in use for 10% of the
-container's age when it was fetched: a few hours for a container updated
-the day before, up to several days for one that ran for weeks. Until then a
-club-QuickBox bar is indigo, at the right width. The Appbox theme loads the
-same rules from both files in the meantime and looks the same throughout.
+A theme's `init.js` reaches browsers inside `php/getplugins.php`, which is
+revalidated on every load, so club-QuickBox's new URLs take effect on the
+first load after the update. `index.html` has already loaded
+`css/stable.css` by then, so `init.js` changes that link's `href`; the
+browser replaces the sheet in place, in the same cascade position. The theme
+plugin requests `plugins.css` after `init.js` runs. The theme's own
+`style.css` and `stable.css` are unchanged and keep their URLs. On Firefox
+`stable.js` adds its column alignment rules to the last sheet whose URL
+contains `stable.css`, which is club-QuickBox's own `stable.css`, so
+replacing the core sheet leaves them alone.
+
+Other themes have no such hook and pick up `css/stable.css` when the cached
+copy expires; until then they show the Appbox bar they had in 5.3.15.14. The
+Appbox theme loads the same rules from both files in the meantime and looks
+the same throughout.
+
+`styles/appbox-input.css` (compiled into the Appbox theme's `style.css`)
+still has an older copy of the Appbox bar rules. The new `stable.css` loads
+after it and wins where they differ, and says so in its header.
 
 Nothing else changed: rTorrent, ruTorrent, the plugins, PHP 8.5.13, nginx,
 autodl and the basic-auth behaviour are those of 5.3.15.14.

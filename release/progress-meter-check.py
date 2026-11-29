@@ -9,7 +9,8 @@ with the login, as a browser would.
            them; club-QuickBox's plugins.css has no 96% rule and is served
            under its new URL; with club-QuickBox selected,
            php/getplugins.php hands browsers the init.js that requests that
-           URL. The selected theme is put back afterwards.
+           URL and points css/stable.css at a new URL too. The selected
+           theme is put back afterwards.
   control  5.3.15.14: css/stable.css carries the Appbox rules, the Appbox
            theme has no stable.css (404) and club-QuickBox's plugins.css
            has the 96% rule.
@@ -30,7 +31,14 @@ THEMES = "/plugins/theme/themes"
 MARKER = b"Appbox progress meter"
 QB_RULE = b"width: 96% !important"
 QB_URL = THEMES + "/club-QuickBox/plugins.css?appbox=5.3.15.15&v=5315"
-QB_LOADER = b'injectCSS(this.path + name + ".css?appbox=5.3.15.15", onLoadFunc);'
+# Lines of club-QuickBox's init.js, compared without whitespace: the key,
+# the css/stable.css link pointed at its new URL, and the plugins.css loader.
+QB_INIT = [
+    b'plugin.QuickBoxCSSKey = "appbox=5.3.15.15";',
+    b'$(\'link[href^="./css/stable.css"]\').attr("href", "./css/stable.css?" + plugin.QuickBoxCSSKey + "&v=5315");',
+    b'injectCSS(this.path + name + ".css?" + plugin.QuickBoxCSSKey, onLoadFunc);',
+]
+CORE_URL = "/css/stable.css?appbox=5.3.15.15&v=5315"
 THEME_DAT = "/torrents/config/rutorrent/share/users/%s/settings/theme.dat"
 
 
@@ -72,8 +80,8 @@ def select_theme(name):
 
 
 def check_fixed():
-    core = served("/css/stable.css")
-    if MARKER in core or MARKER in on_disk("/css/stable.css"):
+    core = served(CORE_URL)
+    if MARKER in core or core != on_disk("/css/stable.css"):
         fail("css/stable.css still carries the Appbox bar rules")
 
     appbox = served(THEMES + "/appbox/stable.css")
@@ -91,8 +99,8 @@ def check_fixed():
         select_theme("club-QuickBox")
         # getplugins.php strips whitespace from the scripts it hands out.
         plugins = re.sub(rb"\s+", b"", served("/php/getplugins.php"))
-        if b'theWebUI.theme="club-QuickBox";' not in plugins or re.sub(rb"\s+", b"", QB_LOADER) not in plugins:
-            fail("php/getplugins.php does not hand out club-QuickBox's plugins.css loader")
+        if b'theWebUI.theme="club-QuickBox";' not in plugins or any(re.sub(rb"\s+", b"", line) not in plugins for line in QB_INIT):
+            fail("php/getplugins.php does not hand out club-QuickBox's new CSS URLs")
     finally:
         # Put the selected theme back byte for byte; writing in place keeps
         # the file's owner and mode.
@@ -103,7 +111,8 @@ def check_fixed():
         "core_stable_css": "no Appbox bar rules",
         "appbox_stable_css": "%d bytes served" % len(appbox),
         "quickbox_plugins_css": "served at %s without the 96%% rule" % QB_URL,
-        "getplugins": "club-QuickBox init.js requests plugins.css?appbox=5.3.15.15",
+        "core_stable_css_url": CORE_URL,
+        "getplugins": "club-QuickBox init.js requests css/stable.css and plugins.css with appbox=5.3.15.15",
     }
 
 
