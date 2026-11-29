@@ -420,8 +420,9 @@ from the 5.3.15.14 digest. The Appbox theme's table progress bar rules move from
 startup script, which appended them to ruTorrent's `css/stable.css` for every theme, to
 `plugins/theme/themes/appbox/stable.css`, which the theme plugin loads for the Appbox
 theme only. club-QuickBox's `plugins.css` loses `.meter-value { width: 96% !important }`,
-and its `init.js` requests `plugins.css?appbox=5.3.15.15`: theme CSS is tagged with
-ruTorrent's version, so change that value whenever club-QuickBox's `plugins.css` changes.
+and its `init.js` requests `plugins.css` and `css/stable.css` with `appbox=5.3.15.15`:
+ruTorrent tags its CSS with its own version, so change that value whenever either file
+changes.
 Release gate: `release/verify-theme-progress-meter-image.sh <image>` (filesystem identical
 to 5.3.15.14 except those four files; `release/progress-meter-check.py fixed` checks the
 served CSS and the `init.js` that `php/getplugins.php` hands out, and `control` the old
