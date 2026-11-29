@@ -188,3 +188,17 @@ Built on builder.grant from a `git archive` of the pushed commit `37ff8e5`:
 then `release/verify-theme-progress-meter-image.sh` in release mode, which
 passed every check above. Pushed as `repo.cylo.net/rutorrent@sha256:dc0635b28939ca231a983b1495e8eb3882f0c14ce03a852d3074b3aac363d622` (an OCI index with the
 linux/amd64 image and its attestation).
+
+## Canary
+
+On grant, 2026-11-29 (instance 267178, Chrome through the Appbox proxy), with
+club-QuickBox selected and a 32 MiB test torrent at 50%:
+
+- On 5.3.15.14 the bar was 96% of the cell and green (`rgb(30, 130, 76)`),
+  with the label at 90%: the ticket's report.
+- After switching the instance to 5.3.15.15 in the dashboard, the first
+  normal load kept the cached club-QuickBox `stable.css`, fetched
+  `css/stable.css` and `plugins.css` under `appbox=5.3.15.15`, and drew the
+  bar at half the cell in `rgb(90, 85, 51)` with the label at the centre.
+- Through the proxy, the Appbox theme's `stable.css` answered 200 with the
+  bar rules, and `css/stable.css` had none of them.
