@@ -180,3 +180,11 @@ Sonnet 5.5) read it before release:
 - Sonnet: the startup script's `stable.js` edits no longer match ruTorrent 5.
   Not changed: two of the four (the `overflow` removal and the 0 to 100%
   clamp) still match upstream `js/stable.js`.
+
+## Release build
+
+Built on builder.grant from a `git archive` of the pushed commit `37ff8e5`:
+`docker build --builder default --pull --no-cache --platform linux/amd64 -f Dockerfile.theme-progress-meter -t repo.cylo.net/rutorrent:5.3.15.15-0.16.24 .`,
+then `release/verify-theme-progress-meter-image.sh` in release mode, which
+passed every check above. Pushed as `repo.cylo.net/rutorrent@sha256:dc0635b28939ca231a983b1495e8eb3882f0c14ce03a852d3074b3aac363d622` (an OCI index with the
+linux/amd64 image and its attestation).
