@@ -96,30 +96,35 @@ autodl and the basic-auth behaviour are those of 5.3.15.14.
   club-QuickBox's `plugins.css` is served under
   `?appbox=5.3.15.15&v=5315` without the 96% rule, and with club-QuickBox
   selected `php/getplugins.php` hands out the `init.js` that requests that
-  URL. On 5.3.15.14, `control` finds the old rules and a 404 for the Appbox
-  theme's `stable.css`;
+  URL and `css/stable.css?appbox=5.3.15.15&v=5315`, which is served
+  without the Appbox rules. On 5.3.15.14, `control` finds the old rules and
+  a 404 for the Appbox theme's `stable.css`;
 - the runtime, login, autodl Backup/Restore and autodl send checks of
   5.3.15.14 pass at each step, and the upgrade keeps `.rtorrent.rc`, the
   session, completed data, `theme.dat` and `autodl.cfg`.
 
-Trial on builder.grant from a `git archive` of the pushed commit `6df02ae`
-(`local/rutorrent-trial:5.3.15.15-869a32`); the gate passed from `193fdae`,
-which only changes the check script (`php/getplugins.php` strips whitespace
-from the scripts it hands out).
+Trials on builder.grant, each from a `git archive` of a pushed commit:
+`6df02ae` (`local/rutorrent-trial:5.3.15.15-869a32`, the gate passed from
+`193fdae`, which only changes the check script: `php/getplugins.php` strips
+whitespace and comments from the scripts it hands out), then, after the
+review, `68803aa` (`local/rutorrent-trial:5.3.15.15-d28134`). Both passed.
 
 ## Browser test
 
-5.3.15.14 behind an nginx that adds a test login, opened over an SSH tunnel,
-with one torrent at 50%. Then the container was replaced by the trial image
-on the same volumes, as an Update does, and the page opened again with the
-browser cache from 5.3.15.14 still in place.
+Each run: 5.3.15.14 behind an nginx that adds a test login, opened over an
+SSH tunnel in a browser profile that had never seen that address, with one
+torrent at 50%. Then the container was replaced by the trial image on the
+same volumes, as an Update does, and the page opened again with the browser
+cache from 5.3.15.14 still in place.
 
 On 5.3.15.14 every theme had the Appbox bar: club-QuickBox's was 96% of the
 cell and green with the label at 90%, ruTorrent's standard theme and
 Oblivion had the indigo bar, and club-QuickBox-v2's track sat at the top of
 the cell with the label above it.
 
-After the update, on the first normal load:
+First run (`6df02ae`, a 5.3.15.14 container a few minutes old, so its
+`css/stable.css` was already stale in the cache), on the first normal load
+after the update:
 
 - club-QuickBox: the browser fetched `plugins.css?appbox=5.3.15.15&v=5315`
   and the changed `css/stable.css`, and took the theme's unchanged
@@ -137,3 +142,41 @@ After the update, on the first normal load:
   the label on the right. The fill starts 3 px right of the track, from
   ruTorrent's `.stable tbody td div { margin: 0.15rem 0.25rem }`, which the
   Appbox rules had overridden; stock ruTorrent shows v2 the same way.
+
+Second run (`68803aa`), as for a container that ran for weeks: before the
+first load, `css/stable.css` in the 5.3.15.14 container was dated 30 days
+back, so the browser cached it for about three days. After the update, on
+the first normal load:
+
+- club-QuickBox: the browser took `css/stable.css?v=5315` from its cache
+  (5.3.15.14's copy), then, after `init.js` changed the link, fetched
+  `css/stable.css?appbox=5.3.15.15&v=5315` and
+  `plugins.css?appbox=5.3.15.15&v=5315`. The bar was the same as in the
+  first run: half the cell, `rgb(90, 85, 51)`, label at the centre.
+- Appbox: the same single `background-position` difference from 5.3.15.14.
+- The standard theme still drew the Appbox bar from the cached
+  `css/stable.css`, as on 5.3.15.14, until that copy expires.
+
+The browser was Chromium, where `stable.js` sets column alignment on the
+cells rather than in a stylesheet, so the Firefox path that writes into the
+last `stable.css` sheet was checked in the source, not in a browser.
+
+## Review
+
+Two reviewers that did not write the change (Claude Opus 5.5 and Claude
+Sonnet 5.5) read it before release:
+
+- Both found that `css/stable.css` keeps its URL, so a browser holding
+  5.3.15.14's copy would keep the Appbox rules (an indigo bar, the label
+  pushed right) for days on a container that had run for weeks. Fixed:
+  club-QuickBox's `init.js` points the link at a new URL, checked by the gate
+  and by the second browser run.
+- Opus, on the fix: the new URL had `v=5315` typed in, so it would not
+  follow a later ruTorrent version. Fixed: it goes through `cacheBust()`.
+- Opus: `styles/appbox-input.css` still has an older copy of the Appbox bar
+  rules, and the new `stable.css` overrides it. Noted in the `stable.css`
+  header; folding the two together waits for the next rebuild of the theme's
+  `style.css`.
+- Sonnet: the startup script's `stable.js` edits no longer match ruTorrent 5.
+  Not changed: two of the four (the `overflow` removal and the 0 to 100%
+  clamp) still match upstream `js/stable.js`.
