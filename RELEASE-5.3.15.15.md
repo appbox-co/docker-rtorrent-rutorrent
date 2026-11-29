@@ -43,7 +43,9 @@ with four files (`Dockerfile.theme-progress-meter`), all root:root 664 as in
 - club-QuickBox's `plugins.css` loses the 96% rule.
 - club-QuickBox's `init.js` requests `plugins.css` as
   `plugins.css?appbox=5.3.15.15&v=5315`, and points the page's
-  `css/stable.css` link at `css/stable.css?appbox=5.3.15.15&v=5315`.
+  `css/stable.css` link at `css/stable.css?appbox=5.3.15.15&v=5315`. Both
+  URLs go through ruTorrent's `cacheBust()`, so `v=` follows ruTorrent's
+  version after a later upgrade.
 
 The last change is for browsers. ruTorrent tags its CSS with its own version
 (`?v=5315` on every 5.3.15.x image), and neither the image's nginx nor the

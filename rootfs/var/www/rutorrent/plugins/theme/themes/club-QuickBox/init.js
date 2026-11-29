@@ -26,7 +26,7 @@ plugin.allDone = function()
  * plugins.css after this file runs. This theme's style.css and stable.css
  * keep their URLs. */
 plugin.QuickBoxCSSKey = "appbox=5.3.15.15";
-$('link[href^="./css/stable.css"]').attr("href", "./css/stable.css?" + plugin.QuickBoxCSSKey + "&v=5315");
+$('link[href^="./css/stable.css"]').attr("href", cacheBust("./css/stable.css?" + plugin.QuickBoxCSSKey));
 plugin.loadCSS = function(name, onLoadFunc)
 {
 	injectCSS(this.path + name + ".css?" + plugin.QuickBoxCSSKey, onLoadFunc);

@@ -35,7 +35,7 @@ QB_URL = THEMES + "/club-QuickBox/plugins.css?appbox=5.3.15.15&v=5315"
 # the css/stable.css link pointed at its new URL, and the plugins.css loader.
 QB_INIT = [
     b'plugin.QuickBoxCSSKey = "appbox=5.3.15.15";',
-    b'$(\'link[href^="./css/stable.css"]\').attr("href", "./css/stable.css?" + plugin.QuickBoxCSSKey + "&v=5315");',
+    b'$(\'link[href^="./css/stable.css"]\').attr("href", cacheBust("./css/stable.css?" + plugin.QuickBoxCSSKey));',
     b'injectCSS(this.path + name + ".css?" + plugin.QuickBoxCSSKey, onLoadFunc);',
 ]
 CORE_URL = "/css/stable.css?appbox=5.3.15.15&v=5315"
