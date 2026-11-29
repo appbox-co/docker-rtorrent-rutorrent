@@ -63,3 +63,61 @@ same rules from both files in the meantime and looks the same throughout.
 
 Nothing else changed: rTorrent, ruTorrent, the plugins, PHP 8.5.13, nginx,
 autodl and the basic-auth behaviour are those of 5.3.15.14.
+
+## Testing
+
+`release/verify-theme-progress-meter-image.sh`, with
+`release/progress-meter-check.py`:
+
+- the image is 5.3.15.14's 43 layers plus three, with labels, entrypoint,
+  healthcheck and environment unchanged;
+- of 33,582 filesystem entries, only the three changed files' checksums
+  differ and `appbox/stable.css` is new, each identical to the repository
+  file and root:root 664;
+- `fixed`, on a fresh install, after a restart and after an upgrade from
+  5.3.15.14 on the same volumes: `css/stable.css` has no Appbox rules on disk
+  or as served, the Appbox theme's `stable.css` is served with them,
+  club-QuickBox's `plugins.css` is served under
+  `?appbox=5.3.15.15&v=5315` without the 96% rule, and with club-QuickBox
+  selected `php/getplugins.php` hands out the `init.js` that requests that
+  URL. On 5.3.15.14, `control` finds the old rules and a 404 for the Appbox
+  theme's `stable.css`;
+- the runtime, login, autodl Backup/Restore and autodl send checks of
+  5.3.15.14 pass at each step, and the upgrade keeps `.rtorrent.rc`, the
+  session, completed data, `theme.dat` and `autodl.cfg`.
+
+Trial on builder.grant from a `git archive` of the pushed commit `6df02ae`
+(`local/rutorrent-trial:5.3.15.15-869a32`); the gate passed from `193fdae`,
+which only changes the check script (`php/getplugins.php` strips whitespace
+from the scripts it hands out).
+
+## Browser test
+
+5.3.15.14 behind an nginx that adds a test login, opened over an SSH tunnel,
+with one torrent at 50%. Then the container was replaced by the trial image
+on the same volumes, as an Update does, and the page opened again with the
+browser cache from 5.3.15.14 still in place.
+
+On 5.3.15.14 every theme had the Appbox bar: club-QuickBox's was 96% of the
+cell and green with the label at 90%, ruTorrent's standard theme and
+Oblivion had the indigo bar, and club-QuickBox-v2's track sat at the top of
+the cell with the label above it.
+
+After the update, on the first normal load:
+
+- club-QuickBox: the browser fetched `plugins.css?appbox=5.3.15.15&v=5315`
+  and the changed `css/stable.css`, and took the theme's unchanged
+  `style.css` and `stable.css` from its cache. The bar filled half the cell
+  in `rgb(90, 85, 51)`, the colour ruTorrent computes halfway between the
+  theme's red and green, with the label at the centre.
+- Appbox: every computed style of the 157 elements in the list header and
+  the torrent's row, including the progress cell's `::before`, matched
+  5.3.15.14 except the progress cell's `background-position`
+  (`0px 0px` became `0% 0%`, the same position, on a transparent cell
+  without an image).
+- The standard theme, Oblivion and MaterialDesign drew their own bars, half
+  full, with their own colours and fonts and the label centred.
+- club-QuickBox-v2 drew its own 6 px track with the fill at half of it and
+  the label on the right. The fill starts 3 px right of the track, from
+  ruTorrent's `.stable tbody td div { margin: 0.15rem 0.25rem }`, which the
+  Appbox rules had overridden; stock ruTorrent shows v2 the same way.
