@@ -202,3 +202,16 @@ club-QuickBox selected and a 32 MiB test torrent at 50%:
   bar at half the cell in `rgb(90, 85, 51)` with the label at the centre.
 - Through the proxy, the Appbox theme's `stable.css` answered 200 with the
   bar rules, and `css/stable.css` had none of them.
+
+## Publish
+
+2026-11-29 21:11 UTC: `20261129_rutorrent_5_3_15_15_publish.sql` (cylo-api
+master at 11b9622b) made 5.3.15.15 (app_versions 1633) the only default and
+public, and moved the app row to 5.3.15.15 / `5.3.15.15-0.16.24`.
+5.3.15.14 (1630) stays enabled. The canary instance was uninstalled.
+
+Ticket 816797's instance (78313) was switched to 5.3.15.15 and came back
+healthy at 21:14 UTC, running the pushed image (config
+`sha256:1154a30c…62d3a8`), with club-QuickBox still selected, its session
+torrents in place, no Appbox rules in `css/stable.css`, and the new
+club-QuickBox files.
