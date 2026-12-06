@@ -40,3 +40,41 @@ new installs for the first time, which is a separate decision.
 
 Nothing else changed: rTorrent, ruTorrent, the plugins, PHP 8.5.13, nginx,
 autodl and the basic-auth behaviour are those of 5.3.15.15.
+
+## Testing
+
+`release/verify-webui-settings-image.sh`, with `release/webui-settings-check.py`,
+which reads and writes settings through nginx with the login, as the browser
+does (`php/getsettings.php` and `php/setsettings.php`):
+
+- the image is 5.3.15.15's 46 layers plus one, with labels, entrypoint,
+  healthcheck and environment unchanged;
+- of 33,582 filesystem entries, only `/etc/cont-init.d/05-appbox.sh`
+  differs, identical to the repository file and root:root 775;
+- fresh install: `WebUISettings.dat` is the template; settings saved with a
+  changed layout, alternate colours and "Ignore messages about timeouts"
+  unticked are served back byte for byte after a restart;
+- upgrade from 5.3.15.15 on the same volumes: on 5.3.15.15, the control, a
+  restart put the template back over the saved settings; settings saved
+  again on 5.3.15.15 were served byte for byte after the upgrade and after a
+  further restart;
+- the runtime, login, autodl Backup/Restore and autodl send checks pass at
+  each step, and the upgrade keeps `.rtorrent.rc`, the session, completed
+  data, `theme.dat` and `autodl.cfg`.
+
+Trials on builder.grant from `git archive`s of pushed commits: `3f3a24e`
+failed at the first seeding check, which expected ruTorrent to serve the
+template's settings; it serves `{}` because it cannot read the template,
+which is how the cause above was found. `66fc095`
+(`local/rutorrent-trial:5.3.15.16-23d958`) passed.
+
+## Review
+
+Two reviewers that did not write the change (Claude Opus 5.5 and Claude
+Sonnet 5.5) read it before release. Both found the fix correct and no other
+startup path that replaces a saved `WebUISettings.dat`. Both pointed out
+that AGENTS-README still said the file is restored when invalid; fixed.
+Opus re-read the follow-up for the unreadable template, confirmed with PHP
+that the template fails to load as it is and loads with its NUL bytes put
+back, agreed with leaving it, and asked that the README and Dockerfile say
+the reset hit users who had not ticked the option; done.
