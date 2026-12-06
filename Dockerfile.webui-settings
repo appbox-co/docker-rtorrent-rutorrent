@@ -4,10 +4,11 @@
 # rootfs/etc/cont-init.d/05-appbox.sh, run at every start, replaced the user's
 # share/users/<user>/settings/WebUISettings.dat with /tpls/WebUISettings.dat
 # whenever the saved file did not contain "webui.ignore_timeouts":1. ruTorrent
-# saves that option as 0 when "Ignore messages about timeouts" is unticked,
-# so for those users every restart, update or automatic stop put pane sizes,
-# columns and interface settings back to the template (ticket 816797). The
-# script now copies the template only when the file is missing.
+# cannot read that template (it lost the NUL bytes of its property name), so
+# the interface runs on ruTorrent's defaults, where that option is 0; once a
+# user saved any layout change, every restart, update or automatic stop
+# replaced it (ticket 816797). The script now copies the template only when
+# the file is missing.
 #
 # Starting from the 5.3.15.15 digest keeps rTorrent, libtorrent, ruTorrent,
 # the plugins, PHP, nginx and every Alpine package exactly as deployed. Only

@@ -3,10 +3,10 @@
 # 5.3.15.15 image where a user's saved interface settings survive restarts and
 # updates. Only /etc/cont-init.d/05-appbox.sh may change, identical to the
 # repository file and root:root 775. With release/webui-settings-check.py, a
-# fresh install must be seeded with the template, and settings saved with
-# "Ignore messages about timeouts" unticked must survive a restart and an
-# upgrade from 5.3.15.15; the control shows 5.3.15.15 replacing them on
-# restart. The runtime, login, autodl Backup/Restore and autodl send checks
+# fresh install must be seeded with the template file, and settings saved
+# with "Ignore messages about timeouts" unticked must survive a restart and an
+# upgrade from 5.3.15.15; the control shows 5.3.15.15 replacing them with the
+# template on restart. The runtime, login, autodl Backup/Restore and autodl send checks
 # must still pass.
 #
 # Usage: release/verify-webui-settings-image.sh <image>
@@ -364,9 +364,9 @@ new_volume "$run_id-up-torrents"
 new_volume "$run_id-up-passwd"
 start_app "$run_id-old" "$BASE_REF" "$run_id-up-torrents" "$run_id-up-passwd"
 step "$BASE_NAME was not seeded with the template settings" settings_check "$run_id-old" seeded
-save_settings "$run_id-old" >/dev/null || fail "could not save settings on $BASE_NAME"
+control_settings=$(save_settings "$run_id-old") || fail "could not save settings on $BASE_NAME"
 restart_app "$run_id-old"
-step "control: $BASE_NAME kept the saved settings, not what the ticket describes" settings_check "$run_id-old" reset
+step "control: $BASE_NAME kept the saved settings, not what the ticket describes" settings_check "$run_id-old" reset "$control_settings"
 echo "control: on $BASE_NAME a restart replaced the saved settings with the template"
 old_settings=$(save_settings "$run_id-old") || fail "could not save settings on $BASE_NAME"
 seeded=$(seed "$run_id-old") || fail "could not add a torrent on $BASE_NAME"

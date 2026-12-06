@@ -223,7 +223,7 @@ internal unless the user specifically asks to expose them elsewhere.
 - keeps `session` and `.session` paths compatible without moving session data.
 - migrates old autodl config into `/torrents/config/autodl`.
 - migrates old ruTorrent user settings from `users/` to `share/users/`.
-- restores default `theme.dat`, `autotools.dat`, and `WebUISettings.dat` when missing or invalid.
+- restores default `theme.dat` and `autotools.dat` when missing or invalid, and `WebUISettings.dat` when missing (a saved copy is never replaced).
 
 Be very cautious when editing this script. Existing users can have long-lived persisted
 state and old session files.
@@ -441,9 +441,11 @@ docker build --builder default --pull --no-cache --platform linux/amd64 \
 `Dockerfile.webui-settings` builds catalogue `5.3.15.16` / tag `5.3.15.16-0.16.24`
 from the 5.3.15.15 digest and copies only `/etc/cont-init.d/05-appbox.sh` (root:root 775
 as before). The script used to copy `/tpls/WebUISettings.dat` over a user's saved
-`WebUISettings.dat` at every start unless it contained `"webui.ignore_timeouts":1`, so
-users who unticked "Ignore messages about timeouts" lost their layout on each restart. It
-now seeds the file only when it is missing. Release gate:
+`WebUISettings.dat` at every start unless it contained `"webui.ignore_timeouts":1`. That
+template lost the NUL bytes of its PHP property name and ruTorrent cannot read it, so the
+UI runs on ruTorrent's defaults (that option off) and anyone who saved a layout lost it on
+each restart. The script now seeds the file only when it is missing; the template is left
+as it is (repairing it would change new installs' defaults). Release gate:
 `release/verify-webui-settings-image.sh <image>` (filesystem identical to 5.3.15.15 except
 the script; `release/webui-settings-check.py` saves settings through `php/setsettings.php`
 with the option unticked and checks they survive a restart and an upgrade; on 5.3.15.15

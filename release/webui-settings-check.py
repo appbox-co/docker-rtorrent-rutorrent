@@ -5,15 +5,16 @@ The release gate pipes this file to `docker exec -i -e USERNAME -e PASSWORD
 nginx with the login, the way the browser does: GET php/getsettings.php and
 POST v=<json> to php/setsettings.php.
 
-  seeded       a fresh install's WebUISettings.dat is the image's template,
-               and ruTorrent serves the template's settings.
+  seeded       a fresh install's WebUISettings.dat is the image's template.
+               (ruTorrent cannot read that template, see RELEASE-5.3.15.16.md,
+               so it serves no settings until the user saves some.)
   save         changes the layout and settings the way a user does, including
                "Ignore messages about timeouts" unticked (saved as 0), and
                prints the SHA-256 of the settings ruTorrent now serves.
   kept SHA256  after a restart or an upgrade, ruTorrent still serves exactly
                the settings that `save` stored.
-  reset        the control on 5.3.15.15: after a restart, ruTorrent serves the
-               template again.
+  reset SHA256 the control on 5.3.15.15: after a restart, WebUISettings.dat is
+               the template again and the saved settings are gone.
 
 The last line printed is a JSON summary.
 """
@@ -60,14 +61,9 @@ def served():
     return body
 
 
-def template_json():
-    # The template is ruTorrent's rCache serialisation; the settings are its
-    # last string value.
-    with open(TEMPLATE, "rb") as handle:
-        match = re.search(rb's:\d+:"(\{.*\})";\}\s*$', handle.read(), re.S)
-    if not match:
-        fail("cannot read the settings out of %s" % TEMPLATE)
-    return match.group(1)
+def is_template():
+    with open(settings_file(), "rb") as saved, open(TEMPLATE, "rb") as template:
+        return saved.read() == template.read()
 
 
 def sha(data):
@@ -75,11 +71,8 @@ def sha(data):
 
 
 def check_seeded():
-    with open(settings_file(), "rb") as saved, open(TEMPLATE, "rb") as template:
-        if saved.read() != template.read():
-            fail("a fresh install's WebUISettings.dat is not the template")
-    if served() != template_json():
-        fail("ruTorrent does not serve the template's settings on a fresh install")
+    if not is_template():
+        fail("a fresh install's WebUISettings.dat is not the template")
     return {"seeded": "WebUISettings.dat is the template"}
 
 
@@ -111,8 +104,8 @@ def check_kept(expected):
     return {"kept": "the saved settings, byte for byte", "sha256": expected}
 
 
-def check_reset():
-    if served() != template_json():
+def check_reset(saved):
+    if sha(served()) == saved or not is_template():
         fail("control: the saved settings survived the restart")
     return {"reset": "the restart put the template back"}
 
@@ -125,10 +118,10 @@ def main():
         summary = check_save()
     elif mode == "kept" and len(sys.argv) == 3 and re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]):
         summary = check_kept(sys.argv[2])
-    elif mode == "reset" and len(sys.argv) == 2:
-        summary = check_reset()
+    elif mode == "reset" and len(sys.argv) == 3 and re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]):
+        summary = check_reset(sys.argv[2])
     else:
-        fail("usage: webui-settings-check.py seeded|save|kept SHA256|reset")
+        fail("usage: webui-settings-check.py seeded|save|kept SHA256|reset SHA256")
     print(json.dumps(summary))
 
 

@@ -342,7 +342,9 @@ fi
 
 # WebUISettings.dat holds the user's layout and interface settings, which
 # ruTorrent saves whenever they change. Seed it from the template only when it
-# is missing; never replace a saved copy.
+# is missing; never replace a saved copy. ruTorrent cannot read the template
+# (it lost the NUL bytes of its property name), so a new install starts from
+# ruTorrent's own defaults; see RELEASE-5.3.15.16.md.
 if [ ! -f /torrents/config/rutorrent/share/users/${RUTORRENT_USER}/settings/WebUISettings.dat ]; then
   echo "Adding WebUISettings.dat..."
   cp /tpls/WebUISettings.dat /torrents/config/rutorrent/share/users/${RUTORRENT_USER}/settings/WebUISettings.dat
