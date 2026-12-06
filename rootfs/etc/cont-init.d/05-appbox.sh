@@ -340,11 +340,10 @@ elif ! grep -q '/watch' "${NEW_AUTOTOOLS}"; then
   fi
 fi
 
-# WebUISettings.dat
+# WebUISettings.dat holds the user's layout and interface settings, which
+# ruTorrent saves whenever they change. Seed it from the template only when it
+# is missing; never replace a saved copy.
 if [ ! -f /torrents/config/rutorrent/share/users/${RUTORRENT_USER}/settings/WebUISettings.dat ]; then
-  echo "Adding WebUISettings.dat..."
-  cp /tpls/WebUISettings.dat /torrents/config/rutorrent/share/users/${RUTORRENT_USER}/settings/WebUISettings.dat
-elif ! grep -q '"webui.ignore_timeouts":1' /torrents/config/rutorrent/share/users/${RUTORRENT_USER}/settings/WebUISettings.dat; then
   echo "Adding WebUISettings.dat..."
   cp /tpls/WebUISettings.dat /torrents/config/rutorrent/share/users/${RUTORRENT_USER}/settings/WebUISettings.dat
 fi

@@ -1,0 +1,25 @@
+# ruTorrent 5.3.15.16: the published 5.3.15.15 image where a user's saved
+# layout and interface settings survive restarts and updates.
+#
+# rootfs/etc/cont-init.d/05-appbox.sh, run at every start, replaced the user's
+# share/users/<user>/settings/WebUISettings.dat with /tpls/WebUISettings.dat
+# whenever the saved file did not contain "webui.ignore_timeouts":1. ruTorrent
+# saves that option as 0 when "Ignore messages about timeouts" is unticked,
+# so for those users every restart, update or automatic stop put pane sizes,
+# columns and interface settings back to the template (ticket 816797). The
+# script now copies the template only when the file is missing.
+#
+# Starting from the 5.3.15.15 digest keeps rTorrent, libtorrent, ruTorrent,
+# the plugins, PHP, nginx and every Alpine package exactly as deployed. Only
+# the script changes, with 5.3.15.15's owner and mode (root:root 775).
+# release/verify-webui-settings-image.sh is the release gate.
+#
+# Release build (dedicated builder, from the exact pushed commit):
+#   docker build --builder default --pull --no-cache --platform linux/amd64 \
+#     -f Dockerfile.webui-settings -t repo.cylo.net/rutorrent:5.3.15.16-0.16.24 .
+
+FROM repo.cylo.net/rutorrent@sha256:dc0635b28939ca231a983b1495e8eb3882f0c14ce03a852d3074b3aac363d622
+
+LABEL io.appbox.rutorrent.base-image="repo.cylo.net/rutorrent@sha256:dc0635b28939ca231a983b1495e8eb3882f0c14ce03a852d3074b3aac363d622"
+
+COPY --chmod=775 rootfs/etc/cont-init.d/05-appbox.sh /etc/cont-init.d/05-appbox.sh

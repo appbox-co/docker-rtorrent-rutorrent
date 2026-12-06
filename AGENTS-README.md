@@ -28,8 +28,9 @@ users, additional plugins, and a custom mobile ruTorrent UI.
   (`-f Dockerfile.filemanager-module-urls`), and `5.3.15.14-0.16.24`, which
   makes autodl-irssi's Backup and Restore buttons work
   (`-f Dockerfile.autodl-backup-restore`), and `5.3.15.15-0.16.24`, where
-  each theme draws its own progress bar (`-f Dockerfile.theme-progress-meter`);
-  see below.
+  each theme draws its own progress bar (`-f Dockerfile.theme-progress-meter`),
+  and `5.3.15.16-0.16.24`, which keeps users' saved layout and interface
+  settings across restarts (`-f Dockerfile.webui-settings`); see below.
 - Base runtime: `crazymax/alpine-s6:3.24-3.2.3.0`
 - rTorrent / libtorrent: `0.16.24`
 - ruTorrent: `5.3.15` (upstream commit `fe468360f94b02def11bbf67b16316bbe8081380`, catalogue `5.3.15.4`)
@@ -433,6 +434,26 @@ docker build --builder default --pull --no-cache --platform linux/amd64 \
   -f Dockerfile.theme-progress-meter -t repo.cylo.net/rutorrent:5.3.15.15-0.16.24 . && \
   release/verify-theme-progress-meter-image.sh repo.cylo.net/rutorrent:5.3.15.15-0.16.24 && \
   docker push repo.cylo.net/rutorrent:5.3.15.15-0.16.24
+```
+
+## Saved interface settings survive restarts (5.3.15.16)
+
+`Dockerfile.webui-settings` builds catalogue `5.3.15.16` / tag `5.3.15.16-0.16.24`
+from the 5.3.15.15 digest and copies only `/etc/cont-init.d/05-appbox.sh` (root:root 775
+as before). The script used to copy `/tpls/WebUISettings.dat` over a user's saved
+`WebUISettings.dat` at every start unless it contained `"webui.ignore_timeouts":1`, so
+users who unticked "Ignore messages about timeouts" lost their layout on each restart. It
+now seeds the file only when it is missing. Release gate:
+`release/verify-webui-settings-image.sh <image>` (filesystem identical to 5.3.15.15 except
+the script; `release/webui-settings-check.py` saves settings through `php/setsettings.php`
+with the option unticked and checks they survive a restart and an upgrade; on 5.3.15.15
+`reset` sees them replaced). Details in `RELEASE-5.3.15.16.md`.
+
+```bash
+docker build --builder default --pull --no-cache --platform linux/amd64 \
+  -f Dockerfile.webui-settings -t repo.cylo.net/rutorrent:5.3.15.16-0.16.24 . && \
+  release/verify-webui-settings-image.sh repo.cylo.net/rutorrent:5.3.15.16-0.16.24 && \
+  docker push repo.cylo.net/rutorrent:5.3.15.16-0.16.24
 ```
 
 ## Build And Release
