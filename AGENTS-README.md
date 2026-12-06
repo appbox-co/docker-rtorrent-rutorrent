@@ -223,7 +223,7 @@ internal unless the user specifically asks to expose them elsewhere.
 - keeps `session` and `.session` paths compatible without moving session data.
 - migrates old autodl config into `/torrents/config/autodl`.
 - migrates old ruTorrent user settings from `users/` to `share/users/`.
-- restores default `theme.dat` and `autotools.dat` when missing or invalid, and `WebUISettings.dat` when missing (a saved copy is never replaced).
+- restores default `theme.dat` when missing, `autotools.dat` when missing or invalid, and `WebUISettings.dat` when missing (a saved copy is never replaced).
 
 Be very cautious when editing this script. Existing users can have long-lived persisted
 state and old session files.
