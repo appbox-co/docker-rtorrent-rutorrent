@@ -443,8 +443,8 @@ from the 5.3.15.15 digest and copies only `/etc/cont-init.d/05-appbox.sh` (root:
 as before). The script used to copy `/tpls/WebUISettings.dat` over a user's saved
 `WebUISettings.dat` at every start unless it contained `"webui.ignore_timeouts":1`. That
 template lost the NUL bytes of its PHP property name and ruTorrent cannot read it, so the
-UI runs on ruTorrent's defaults (that option off) and anyone who saved a layout lost it on
-each restart. The script now seeds the file only when it is missing; the template is left
+UI runs on ruTorrent's defaults (that option off) and anyone who saved a layout without
+ticking it lost the layout on each restart. The script now seeds the file only when it is missing; the template is left
 as it is (repairing it would change new installs' defaults). Release gate:
 `release/verify-webui-settings-image.sh <image>` (filesystem identical to 5.3.15.15 except
 the script; `release/webui-settings-check.py` saves settings through `php/setsettings.php`

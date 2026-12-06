@@ -6,8 +6,8 @@
 # whenever the saved file did not contain "webui.ignore_timeouts":1. ruTorrent
 # cannot read that template (it lost the NUL bytes of its property name), so
 # the interface runs on ruTorrent's defaults, where that option is 0; once a
-# user saved any layout change, every restart, update or automatic stop
-# replaced it (ticket 816797). The script now copies the template only when
+# user saved a layout change without ticking it, every restart, update or
+# automatic stop replaced it (ticket 816797). The script now copies the template only when
 # the file is missing.
 #
 # Starting from the 5.3.15.15 digest keeps rTorrent, libtorrent, ruTorrent,
