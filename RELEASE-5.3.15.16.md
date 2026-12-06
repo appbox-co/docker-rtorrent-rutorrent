@@ -78,3 +78,11 @@ Opus re-read the follow-up for the unreadable template, confirmed with PHP
 that the template fails to load as it is and loads with its NUL bytes put
 back, agreed with leaving it, and asked that the README and Dockerfile say
 the reset hit users who had not ticked the option; done.
+
+## Release build
+
+Built on builder.grant from a `git archive` of the pushed commit `b57a2a0`:
+`docker build --builder default --pull --no-cache --platform linux/amd64 -f Dockerfile.webui-settings -t repo.cylo.net/rutorrent:5.3.15.16-0.16.24 .`,
+then `release/verify-webui-settings-image.sh` in release mode, which passed
+every check above. Pushed as `repo.cylo.net/rutorrent@sha256:f08241f326ac37431acbf4408cf7c428f155d4af7c7fe0871fd9cfbcb5cd109e` (an OCI index with the linux/amd64 image,
+config `sha256:6773b73d…4756d3`, and its attestation).
