@@ -86,3 +86,34 @@ Built on builder.grant from a `git archive` of the pushed commit `b57a2a0`:
 then `release/verify-webui-settings-image.sh` in release mode, which passed
 every check above. Pushed as `repo.cylo.net/rutorrent@sha256:f08241f326ac37431acbf4408cf7c428f155d4af7c7fe0871fd9cfbcb5cd109e` (an OCI index with the linux/amd64 image,
 config `sha256:6773b73d…4756d3`, and its attestation).
+
+## Canary
+
+On grant, 2026-12-06 and 2026-12-07 (instance 267574, Chrome through the
+Appbox proxy), reading settings through `php/getsettings.php` with the
+login, as the browser does:
+
+- On 5.3.15.15, a layout saved with alternate colours, compact rows, a
+  wider Name column and "Ignore messages about timeouts" unticked (156
+  keys) was served as `{}` after a dashboard restart at 20:25 UTC: the
+  ticket's report.
+- The same layout, saved again at 20:26 UTC, was served byte for byte
+  (sha256 `ff7829e2870b6588…`) after switching the instance to 5.3.15.16
+  in the dashboard (container start 21:06 UTC, config
+  `sha256:6773b73d…`), and the interface showed it. The file on the host
+  kept its 20:26 timestamp.
+- After a dashboard restart on 5.3.15.16 (container start 21:23 UTC), the
+  same bytes were served and the interface opened with the saved layout.
+
+## Publish
+
+2026-12-07 06:38 UTC: `20261206_rutorrent_5_3_15_16_publish.sql` (cylo-api
+master at 20ebbf3a) made 5.3.15.16 (app_versions 1708) the only default and
+public, and moved the app row to 5.3.15.16 / `5.3.15.16-0.16.24`.
+5.3.15.15 (1633) stays enabled. The canary instance was uninstalled.
+
+Ticket 816797's instance (78313) was switched to 5.3.15.16 at 06:41 UTC and
+came back healthy at 06:44 UTC, running the pushed image (config
+`sha256:6773b73d…`). Its `WebUISettings.dat`, last saved by the customer at
+04:36 UTC with "Ignore messages about timeouts" unticked, kept its size,
+timestamp and checksum through the update.
