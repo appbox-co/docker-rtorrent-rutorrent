@@ -221,7 +221,7 @@ if [ ! -f /etc/app_configured ]; then
     python3 /usr/local/bin/carry-over-rtorrent-limits.py \
       /torrents/config/rtorrent/.rtorrent.rc /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.new || {
       echo "WARNING: could not keep the old peer and upload limits; using the defaults"
-      cp /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.new
+      cp /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.new || exit 1
     }
     mv /torrents/config/rtorrent/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.bak
     mv /torrents/config/rtorrent/.rtorrent.rc.new /torrents/config/rtorrent/.rtorrent.rc
