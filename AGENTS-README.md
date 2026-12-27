@@ -471,7 +471,7 @@ uploads per torrent and uploads for all torrents. It copies plain numbers for th
 settings only: rTorrent does not start if it rejects one line, and 0.16 rejects 3.10's
 `pieces.preload.min_size.set = 1` and `min_rate.set = 1`. The template's own limits, for new
 installs, went from 1/1 minimum peers and 15 uploads to 20/10 and 30; the measurements are
-in `RELEASE-5.3.15.17.md`. Existing 5.x files are not touched. Release gate:
+in `RELEASE-5.3.15.17.md`. The limits in an existing 5.x file are never changed. Release gate:
 `release/verify-peer-limits-image.sh <image>` (filesystem identical to 5.3.15.16 except
 those files; `release/peer-limits-check.py` reads the limits from the running rTorrent on
 a fresh install, after an update from the real 3.10-15 image, with 5.3.15.16 as the

@@ -6,8 +6,8 @@
 # /tpls/.rtorrent.rc. That silently cut uploads per torrent from 70 to 15 and
 # the minimum number of peers while seeding from 10 to 1, below which rTorrent
 # stops connecting to peers itself (ticket 748702). The script now writes the old
-# limits into the new file with carry-over-rtorrent-limits.py. An existing 5.x
-# .rtorrent.rc is never changed.
+# limits into the new file with carry-over-rtorrent-limits.py. The limits in an
+# existing 5.x .rtorrent.rc are never changed.
 #
 # Starting from the 5.3.15.16 digest keeps rTorrent, libtorrent, ruTorrent,
 # the plugins, PHP, nginx and every Alpine package exactly as deployed. Only

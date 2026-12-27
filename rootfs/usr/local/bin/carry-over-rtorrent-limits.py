@@ -7,7 +7,6 @@ when it rejects a single line, and 0.16 rejects some of the old ones, such as
 pieces.preload.min_size.set = 1.
 """
 
-import os
 from pathlib import Path
 import re
 import sys
@@ -52,9 +51,7 @@ def apply_limits(limits, template):
 
 def main(old, template, destination):
     limits = read_limits(old.read_text(encoding="utf-8", errors="replace"))
-    new = destination.with_name(destination.name + ".new")
-    new.write_text(apply_limits(limits, template.read_text(encoding="utf-8")), encoding="utf-8")
-    os.replace(new, destination)
+    destination.write_text(apply_limits(limits, template.read_text(encoding="utf-8")), encoding="utf-8")
     for setting, value in limits.items():
         print(f"  Kept {setting} = {value}")
 

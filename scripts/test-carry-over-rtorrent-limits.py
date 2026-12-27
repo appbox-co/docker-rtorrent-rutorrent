@@ -41,7 +41,6 @@ class CarryOverTest(unittest.TestCase):
             source.write_bytes(old)
             subprocess.run([sys.executable, helper, source, root / "rootfs/tpls/.rtorrent.rc", destination],
                            check=True, capture_output=True)
-            self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), [".rtorrent.rc", "old"])
             return destination.read_text()
 
     def test_every_limit_is_in_the_template(self):

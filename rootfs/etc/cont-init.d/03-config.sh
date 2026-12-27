@@ -216,10 +216,15 @@ echo "Checking rTorrent configuration..."
 if [ ! -f /etc/app_configured ]; then
   if [ -f /torrents/config/rtorrent/.rtorrent.rc ] && grep -q "Appbox ruTorrent" /torrents/config/rtorrent/.rtorrent.rc; then
     echo "Replacing legacy Appbox rTorrent configuration (backup: .rtorrent.rc.bak)..."
-    mv /torrents/config/rtorrent/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.bak
+    # The old file stays in place until the new one is written, so a start that
+    # is interrupted here does not lose the old limits.
     python3 /usr/local/bin/carry-over-rtorrent-limits.py \
-      /torrents/config/rtorrent/.rtorrent.rc.bak /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc \
-      || echo "WARNING: could not keep the old peer and upload limits; using the defaults"
+      /torrents/config/rtorrent/.rtorrent.rc /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.new || {
+      echo "WARNING: could not keep the old peer and upload limits; using the defaults"
+      cp /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.new
+    }
+    mv /torrents/config/rtorrent/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.bak
+    mv /torrents/config/rtorrent/.rtorrent.rc.new /torrents/config/rtorrent/.rtorrent.rc
   fi
 fi
 

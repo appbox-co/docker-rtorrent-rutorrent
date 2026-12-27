@@ -205,7 +205,7 @@ directory reset to `/torrents/completed` followed by a force recheck.
 rTorrent 0.16 cannot use a 3.x `.rtorrent.rc`, so `03-config.sh` moves it to
 `.rtorrent.rc.bak` and writes the current template. Since 5.3.15.17 the new file keeps
 the old peer and upload limits (`carry-over-rtorrent-limits.py`); before that they
-dropped to the template's. A 5.x `.rtorrent.rc` is never changed by an update.
+dropped to the template's. An update never changes the limits in a 5.x `.rtorrent.rc`.
 
 Do not remove the migration logic unless you have explicitly decided to stop supporting
 existing Appbox installs.
