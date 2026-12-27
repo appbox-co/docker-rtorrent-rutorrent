@@ -30,7 +30,9 @@ users, additional plugins, and a custom mobile ruTorrent UI.
   (`-f Dockerfile.autodl-backup-restore`), and `5.3.15.15-0.16.24`, where
   each theme draws its own progress bar (`-f Dockerfile.theme-progress-meter`),
   and `5.3.15.16-0.16.24`, which keeps users' saved layout and interface
-  settings across restarts (`-f Dockerfile.webui-settings`); see below.
+  settings across restarts (`-f Dockerfile.webui-settings`), and
+  `5.3.15.17-0.16.24`, which keeps the peer and upload limits of a 3.x
+  install (`-f Dockerfile.peer-limits`); see below.
 - Base runtime: `crazymax/alpine-s6:3.24-3.2.3.0`
 - rTorrent / libtorrent: `0.16.24`
 - ruTorrent: `5.3.15` (upstream commit `fe468360f94b02def11bbf67b16316bbe8081380`, catalogue `5.3.15.4`)
@@ -220,6 +222,7 @@ internal unless the user specifically asks to expose them elsewhere.
 
 - detects old Appbox rTorrent config.
 - backs up old `.rtorrent.rc` files.
+- since 5.3.15.17, keeps the old file's peer and upload limits (in `03-config.sh`).
 - keeps `session` and `.session` paths compatible without moving session data.
 - migrates old autodl config into `/torrents/config/autodl`.
 - migrates old ruTorrent user settings from `users/` to `share/users/`.
@@ -456,6 +459,30 @@ docker build --builder default --pull --no-cache --platform linux/amd64 \
   -f Dockerfile.webui-settings -t repo.cylo.net/rutorrent:5.3.15.16-0.16.24 . && \
   release/verify-webui-settings-image.sh repo.cylo.net/rutorrent:5.3.15.16-0.16.24 && \
   docker push repo.cylo.net/rutorrent:5.3.15.16-0.16.24
+```
+
+## 3.x peer and upload limits survive the update (5.3.15.17)
+
+`Dockerfile.peer-limits` builds catalogue `5.3.15.17` / tag `5.3.15.17-0.16.24` from the
+5.3.15.16 digest and copies `03-config.sh`, `/tpls/.rtorrent.rc` and the new
+`/usr/local/bin/carry-over-rtorrent-limits.py`. When `03-config.sh` replaces a 3.x
+`.rtorrent.rc`, the script writes the template with the old file's four peer limits,
+uploads per torrent and uploads for all torrents. It copies plain numbers for those six
+settings only: rTorrent does not start if it rejects one line, and 0.16 rejects 3.10's
+`pieces.preload.min_size.set = 1` and `min_rate.set = 1`. The template's own limits, for new
+installs, went from 1/1 minimum peers and 15 uploads to 20/10 and 30; the measurements are
+in `RELEASE-5.3.15.17.md`. Existing 5.x files are not touched. Release gate:
+`release/verify-peer-limits-image.sh <image>` (filesystem identical to 5.3.15.16 except
+those files; `release/peer-limits-check.py` reads the limits from the running rTorrent on
+a fresh install, after an update from the real 3.10-15 image, with 5.3.15.16 as the
+control, and after an update from 5.3.15.16 with an edited limit). Unit tests:
+`scripts/test-carry-over-rtorrent-limits.py`.
+
+```bash
+docker build --builder default --pull --no-cache --platform linux/amd64 \
+  -f Dockerfile.peer-limits -t repo.cylo.net/rutorrent:5.3.15.17-0.16.24 . && \
+  release/verify-peer-limits-image.sh repo.cylo.net/rutorrent:5.3.15.17-0.16.24 && \
+  docker push repo.cylo.net/rutorrent:5.3.15.17-0.16.24
 ```
 
 ## Build And Release

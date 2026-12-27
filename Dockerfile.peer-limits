@@ -1,0 +1,27 @@
+# ruTorrent 5.3.15.17: the published 5.3.15.16 image where an update from
+# ruTorrent 3.x keeps the old peer and upload limits, and new installs start
+# with higher ones.
+#
+# rTorrent 0.16 cannot use a 3.x .rtorrent.rc, so 03-config.sh replaced it with
+# /tpls/.rtorrent.rc. That silently cut uploads per torrent from 70 to 15 and
+# the minimum number of peers while seeding from 10 to 1, below which rTorrent
+# stops connecting to peers itself (ticket 748702). The script now writes the old
+# limits into the new file with carry-over-rtorrent-limits.py. An existing 5.x
+# .rtorrent.rc is never changed.
+#
+# Starting from the 5.3.15.16 digest keeps rTorrent, libtorrent, ruTorrent,
+# the plugins, PHP, nginx and every Alpine package exactly as deployed. Only
+# these three files change, with the owner and modes used in 5.3.15.16.
+# release/verify-peer-limits-image.sh is the release gate.
+#
+# Release build (dedicated builder, from the exact pushed commit):
+#   docker build --builder default --pull --no-cache --platform linux/amd64 \
+#     -f Dockerfile.peer-limits -t repo.cylo.net/rutorrent:5.3.15.17-0.16.24 .
+
+FROM repo.cylo.net/rutorrent@sha256:f08241f326ac37431acbf4408cf7c428f155d4af7c7fe0871fd9cfbcb5cd109e
+
+LABEL io.appbox.rutorrent.base-image="repo.cylo.net/rutorrent@sha256:f08241f326ac37431acbf4408cf7c428f155d4af7c7fe0871fd9cfbcb5cd109e"
+
+COPY --chmod=775 rootfs/etc/cont-init.d/03-config.sh /etc/cont-init.d/03-config.sh
+COPY --chmod=775 rootfs/usr/local/bin/carry-over-rtorrent-limits.py /usr/local/bin/carry-over-rtorrent-limits.py
+COPY --chmod=664 rootfs/tpls/.rtorrent.rc /tpls/.rtorrent.rc

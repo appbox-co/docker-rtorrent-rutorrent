@@ -2,15 +2,19 @@
 system.file.max_size.set = -1
 
 # Maximum and minimum number of peers to connect to per torrent
-throttle.min_peers.normal.set = 1
+# rTorrent stops connecting to new peers once a torrent has the minimum
+throttle.min_peers.normal.set = 20
 throttle.max_peers.normal.set = 100
 
 # Same as above but for seeding completed torrents (-1 = same as downloading)
-throttle.min_peers.seed.set = 1
+throttle.min_peers.seed.set = 10
 throttle.max_peers.seed.set = 50
 
 # Maximum number of simultaneous uploads per torrent
-throttle.max_uploads.set = 15
+throttle.max_uploads.set = 30
+
+# Maximum number of simultaneous uploads for all torrents. "0" for unlimited
+throttle.max_uploads.global.set = 0
 
 # Global upload and download rate in KiB. "0" for unlimited
 throttle.global_down.max_rate.set_kb = 0

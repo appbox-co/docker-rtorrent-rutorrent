@@ -215,8 +215,11 @@ echo "Checking rTorrent configuration..."
 # Only the legacy Appbox layout requires replacing the retained configuration.
 if [ ! -f /etc/app_configured ]; then
   if [ -f /torrents/config/rtorrent/.rtorrent.rc ] && grep -q "Appbox ruTorrent" /torrents/config/rtorrent/.rtorrent.rc; then
-    echo "Backing up legacy Appbox rTorrent configuration..."
+    echo "Replacing legacy Appbox rTorrent configuration (backup: .rtorrent.rc.bak)..."
     mv /torrents/config/rtorrent/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.bak
+    python3 /usr/local/bin/carry-over-rtorrent-limits.py \
+      /torrents/config/rtorrent/.rtorrent.rc.bak /tpls/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc \
+      || echo "WARNING: could not keep the old peer and upload limits; using the defaults"
   fi
 fi
 
