@@ -151,8 +151,6 @@ code) passed. An earlier trial from uncommitted files failed at its last step
 because the gate kept a checksum in the container's `/tmp`, which a restart
 clears; the gate now keeps it outside the container.
 
-The image has not been built for release or pushed.
-
 ## Review
 
 Two reviewers that did not write the change (Claude Opus 5.6 and Claude Sonnet
@@ -167,3 +165,13 @@ Two reviewers that did not write the change (Claude Opus 5.6 and Claude Sonnet
   limits are never changed.
 - Opus, second reading: with the storage full, a cut-short file could replace
   the old one. Fixed in `c3cb35d`, and Opus asked for no further round.
+
+## Release build
+
+Built on builder.grant from a `git archive` of the pushed commit `bf2a46a`:
+`docker build --builder default --pull --no-cache --platform linux/amd64 -f Dockerfile.peer-limits -t repo.cylo.net/rutorrent:5.3.15.17-0.16.24 .`,
+then `release/verify-peer-limits-image.sh` in release mode, which passed every
+check above. Pushed as `repo.cylo.net/rutorrent@sha256:b9871d9b861b09724134b74940ee1d104dd25b3fcce5beb532f4cb66a025b209`
+(an OCI index with the linux/amd64 image, config `sha256:90c938d5…bb7be86`, and
+its attestation). Pulled again from the registry, it has the digest that the gate
+tested, and the three changed files match the commit.
