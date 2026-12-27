@@ -175,3 +175,29 @@ check above. Pushed as `repo.cylo.net/rutorrent@sha256:b9871d9b861b09724134b7494
 (an OCI index with the linux/amd64 image, config `sha256:90c938d5…bb7be86`, and
 its attestation). Pulled again from the registry, it has the digest that the gate
 tested, and the three changed files match the commit.
+
+## Canary
+
+2026-12-27, instance 268884 on the ipv4test Appbox, installed as 3.10-15:
+
+- Uploads per torrent was changed from 70 to 45 in `.rtorrent.rc` and the app
+  restarted, so rTorrent 0.9.6 ran with 20, 70, 10, 70, 45 and 100. It was
+  seeding one test torrent.
+- Switch Version in the dashboard moved it to 5.3.15.17 at 22:23 UTC. The
+  container ran the pushed image (config `sha256:90c938d5…`), and rTorrent
+  0.16.24 used the same six limits.
+- `.rtorrent.rc.old` had the checksum of the edited 3.10 file, and the test
+  torrent was still seeding with its data unchanged.
+- After a dashboard restart (container start 22:25 UTC) the limits and the
+  torrent were the same.
+- The login from the install worked, the web page and `/RPC2` gave 401 without
+  one, and Show and Hide worked on the password in the dashboard.
+
+The canary instance was uninstalled.
+
+## Publish
+
+2026-12-27 22:34 UTC: `20261227_rutorrent_5_3_15_17_publish.sql` (cylo-api
+`1a27d2d7`) made 5.3.15.17 (app_versions 1830) the only default and public, and
+moved the app row to 5.3.15.17 / `5.3.15.17-0.16.24`. 5.3.15.16 (1708) stays
+enabled. No installed instance was moved.
