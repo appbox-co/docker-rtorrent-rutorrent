@@ -221,7 +221,7 @@ internal unless the user specifically asks to expose them elsewhere.
 `05-appbox.sh` contains compatibility behavior for old Appbox installs. It:
 
 - detects old Appbox rTorrent config.
-- backs up old `.rtorrent.rc` files.
+- backs up old `.rtorrent.rc` files, and prints the upgrade notice when it does (since 5.3.15.18 not on later starts).
 - since 5.3.15.17, keeps the old file's peer and upload limits (in `03-config.sh`).
 - keeps `session` and `.session` paths compatible without moving session data.
 - migrates old autodl config into `/torrents/config/autodl`.

@@ -43,12 +43,19 @@ dht.override_port.set = @RT_DHT_PORT@
 # XMLRPC size limit
 network.xmlrpc.size_limit.set = @XMLRPC_SIZE_LIMIT@
 
+# session.save writes every torrent in load order, which can take minutes on a busy disk.
+# A download that is killed before its first save since it started has all its files
+# checked again, so save unfinished torrents and those finished in the last hour first.
+# Do not use d.save_full_session here: rTorrent 0.16.24 can then write the files of one
+# torrent twice at the same time.
+method.insert = appbox.session_save, private|simple, "d.multicall=incomplete,d.save_resume= ;d.multicall.filtered=complete,\"elapsed.less=$d.timestamp.finished=,3600\",d.save_resume= ;session.save="
+
 # Save after the first minute, then every five minutes by default.
 # A separate name keeps an older custom session_save timer from replacing this one.
-schedule = appbox_session_save, 60, @RT_SESSION_SAVE_SECONDS@, ((session.save))
+schedule = appbox_session_save, 60, @RT_SESSION_SAVE_SECONDS@, ((appbox.session_save))
 
 # Queue a final snapshot before shutdown waits for tracker/network cleanup.
-method.set_key = event.system.shutdown, appbox_session_save, ((session.save))
+method.set_key = event.system.shutdown, appbox_session_save, ((appbox.session_save))
 
 # rTorrent's built-in ~_save_full handler saves newly inserted torrents.
 

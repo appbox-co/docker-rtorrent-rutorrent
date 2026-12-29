@@ -184,7 +184,7 @@ COPY --from=src-mmdb /src /var/mmdb
 ENV PYTHONPATH=":/var/www/rutorrent" \
   APP_HOME="/var/www/rutorrent" \
   S6_BEHAVIOUR_IF_STAGE2_FAILS="2" \
-  S6_KILL_GRACETIME="10000" \
+  S6_KILL_GRACETIME="3000" \
   TZ="UTC" \
   PUID="1000" \
   PGID="1000"
@@ -381,7 +381,8 @@ RUN python3 /usr/local/bin/patch-ratiocolor.py /var/www/rutorrent/plugins/ratioc
 RUN python3 /usr/local/bin/patch-rutorrent-dht-port.py /var/www/rutorrent \
   && php85 -l /var/www/rutorrent/php/methods-0.16.0.php
 
-# Allow rTorrent to flush its session before s6 escalates shutdown.
+# Allow rTorrent to flush its session before s6 escalates shutdown. This time plus
+# S6_KILL_GRACETIME (3 seconds, above) must stay below Docker's 30 seconds.
 ENV S6_SERVICES_GRACETIME="25000"
 
 # Appbox: gosu per platform Dockerfile guidance; chmod Appbox-specific scripts.

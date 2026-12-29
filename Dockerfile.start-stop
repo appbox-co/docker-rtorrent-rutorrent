@@ -1,0 +1,26 @@
+# ruTorrent 5.3.15.18: the published 5.3.15.17 image with a quicker start and a
+# stop that keeps the progress of downloads.
+#
+# - 05-appbox.sh no longer reads and prints every session file, and prints the
+#   3.x upgrade notice once instead of on every start.
+# - .rtlocal.rc saves unfinished and just finished downloads before all other
+#   torrents, so a stop that runs out of time does not make rTorrent check them
+#   from the beginning (ticket 900512).
+# - S6_KILL_GRACETIME goes from 10 to 3 seconds. s6 always waits this long after
+#   its services have had up to 25 seconds to stop, and 25 + 10 is more than the
+#   30 seconds before Docker kills the container.
+#
+# release/start-stop-check.py measures all three.
+#
+# Release build (dedicated builder, from the exact pushed commit):
+#   docker build --builder default --pull --no-cache --platform linux/amd64 \
+#     -f Dockerfile.start-stop -t repo.cylo.net/rutorrent:5.3.15.18-0.16.24 .
+
+FROM repo.cylo.net/rutorrent@sha256:b9871d9b861b09724134b74940ee1d104dd25b3fcce5beb532f4cb66a025b209
+
+LABEL io.appbox.rutorrent.base-image="repo.cylo.net/rutorrent@sha256:b9871d9b861b09724134b74940ee1d104dd25b3fcce5beb532f4cb66a025b209"
+
+ENV S6_KILL_GRACETIME="3000"
+
+COPY --chmod=775 rootfs/etc/cont-init.d/05-appbox.sh /etc/cont-init.d/05-appbox.sh
+COPY --chmod=664 rootfs/tpls/etc/rtorrent/.rtlocal.rc /tpls/etc/rtorrent/.rtlocal.rc

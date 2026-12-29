@@ -5,33 +5,23 @@ rm -rf /tmp/*
 
 RUTORRENT_USER="${RUTORRENT_USER:-${USERNAME:-rtorrent}}"
 
-# Detect major version upgrade from old Appbox ruTorrent
+# On the first start after an upgrade from the old Appbox ruTorrent, keep a copy
+# of its rTorrent config and print the upgrade notice.
 # Note: 03-config.sh backs up legacy Appbox .rtorrent.rc to .rtorrent.rc.bak
 # So we check both the current file and the backup
-OLD_APPBOX_DETECTED=false
-for rc_file in /torrents/config/rtorrent/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.bak; do
-  if [ -f "$rc_file" ] && grep -q "Appbox ruTorrent" "$rc_file" 2>/dev/null; then
-    OLD_APPBOX_DETECTED=true
-    # Copy the old config if not already done
-    if [ ! -f /torrents/config/rtorrent/.rtorrent.rc.old ]; then
+OLD_APPBOX_UPGRADE=false
+if [ ! -f /torrents/config/rtorrent/.rtorrent.rc.old ]; then
+  for rc_file in /torrents/config/rtorrent/.rtorrent.rc /torrents/config/rtorrent/.rtorrent.rc.bak; do
+    if [ -f "$rc_file" ] && grep -q "Appbox ruTorrent" "$rc_file" 2>/dev/null; then
+      OLD_APPBOX_UPGRADE=true
       cp "$rc_file" /torrents/config/rtorrent/.rtorrent.rc.old
       echo "Backed up old Appbox config to .rtorrent.rc.old"
+      break
     fi
-    break
-  fi
-done
-
-# Also detect by presence of old user settings path (more reliable)
-if [ -d "/torrents/config/rutorrent/users/${RUTORRENT_USER}/settings" ]; then
-  OLD_APPBOX_DETECTED=true
+  done
 fi
 
-# Also detect by presence of html/ directory (old ruTorrent location)
-if [ -d "/torrents/config/rutorrent/html" ]; then
-  OLD_APPBOX_DETECTED=true
-fi
-
-if [ "$OLD_APPBOX_DETECTED" = true ]; then
+if [ "$OLD_APPBOX_UPGRADE" = true ]; then
   echo "=============================================="
   echo "UPGRADE DETECTED: Old Appbox ruTorrent"
   echo "=============================================="
@@ -180,21 +170,6 @@ else
 fi
 SESSION_FILES=$(ls /torrents/config/rtorrent/.session/*.torrent 2>/dev/null | wc -l)
 echo "  Torrent files in session: ${SESSION_FILES}"
-
-# If we're upgrading from old Appbox, show session file info
-if [ "$OLD_APPBOX_DETECTED" = true ] && [ "$SESSION_FILES" -gt 0 ]; then
-  echo ""
-  echo "Session files found from previous installation:"
-  for f in /torrents/config/rtorrent/.session/*.rtorrent; do
-    if [ -f "$f" ]; then
-      HASH=$(basename "$f" .torrent.rtorrent)
-      # Extract directory from session file (bencode format)
-      DIR=$(cat "$f" 2>/dev/null | tr -d '\0' | grep -oP 'directory\d+:\K[^0-9]+' | head -1)
-      echo "  $HASH: $DIR"
-    fi
-  done 2>/dev/null || true
-  echo ""
-fi
 
 chown -R rtorrent:rtorrent /torrents/config/rtorrent/.session 2>/dev/null || true
 chown -R rtorrent:rtorrent /torrents/config/rtorrent/session 2>/dev/null || true

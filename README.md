@@ -347,6 +347,13 @@ before network cleanup. Use a Docker stop timeout of at least 30 seconds.
 An external SIGKILL bypasses these hooks and can still lose progress since the last
 snapshot; the platform's forced-stop path must also change to prevent that.
 
+Since 5.3.15.18 the app's five-minute save and the save at a stop begin with
+unfinished torrents and those finished in the last hour (`appbox.session_save` in
+`.rtlocal.rc`). With thousands of torrents on a busy disk the full save does not fit in
+25 seconds, and rTorrent checks all files of a download that was killed before its first
+save since it started. s6 waits 3 seconds after the 25 (`S6_KILL_GRACETIME`, was 10), so
+the container stops within Docker's 30 seconds. See `RELEASE-5.3.15.18.md`.
+
 The image no longer forces hash checks solely because a torrent has zero completed
 pieces at startup. rTorrent's normal resume validation remains enabled.
 

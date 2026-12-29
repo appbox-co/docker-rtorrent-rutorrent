@@ -105,7 +105,7 @@ elif mode=='mark':
     rpc('d.custom1.set',hash_value,sys.argv[2]);print(json.dumps(snapshot()))
 elif mode=='config':
     rc=Path('/torrents/config/rtorrent/.rtlocal.rc').read_text()
-    assert 'schedule = appbox_session_save, 60, 300, ((session.save))' in rc.replace('schedule2 =', 'schedule =')
+    assert 'schedule = appbox_session_save, 60, 300, ((appbox.session_save))' in rc.replace('schedule2 =', 'schedule =')
     assert 'upgrade_recovery' not in rc and 'd.chunks_done' not in rc
     assert Path('/etc/services.d/rtorrent/down-signal').read_text().strip()=='SIGINT'
     assert os.environ['S6_SERVICES_GRACETIME']=='25000'
