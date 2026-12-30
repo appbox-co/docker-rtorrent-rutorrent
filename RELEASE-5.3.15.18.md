@@ -1,6 +1,6 @@
 # ruTorrent 5.3.15.18 (0.16.24): quicker start, and a stop that keeps downloads
 
-Pushed to the registry. Not public in the app catalogue yet.
+In the app catalogue for admins only. Not public and not the default yet.
 
 ## Cause
 
@@ -182,3 +182,32 @@ All 3,200 torrents came back in every run, without a session save error. In the
 
 An earlier build from `b0815ef`, with the same two files, passed the same checks while
 all of them ran at the same time.
+
+## Canary
+
+2026-12-30, instance 269150 on the ipv4test Appbox. It was installed as 3.10-15 and
+given 302 generated torrents: a complete one, one with 40 of 64 pieces and 300 small
+stopped ones. The dashboard then updated it to 5.3.15.17, restarted it, switched it to
+5.3.15.18 and restarted it again.
+
+| | 5.3.15.17 | 5.3.15.18 |
+|---|---|---|
+| `05-appbox.sh` to services, first start | 3.9 s | 0.4 s |
+| `05-appbox.sh` to services, after a restart | 3.0 s | 0.2 s |
+| Session files listed at each start | 302 | none |
+| Upgrade notice after a restart | yes | no |
+| Stop for the dashboard restart | 22 s, exit 0 | 4 s, exit 0 |
+
+- The container ran the pushed image, `sha256:afb2f48b…`.
+- After every step all 302 torrents were there, the unfinished one still had its 40
+  pieces, and the checksums of both data files were the same. rTorrent was not checking
+  either torrent when I looked, within a minute of each start.
+- A label set seconds before the last restart was kept, and so were the upload and peer
+  limits (70 and 70).
+- The web page and `/RPC2` gave 401 without the login and 200 with it. Show and Hide
+  worked on the password in the dashboard.
+
+A small session does not reach the forced kill, so the canary does not repeat the
+whole-download checks. `release/start-stop-check.py` covers those.
+
+The canary instance was uninstalled.
