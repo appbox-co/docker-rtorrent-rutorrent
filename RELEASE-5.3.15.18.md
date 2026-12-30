@@ -1,6 +1,6 @@
 # ruTorrent 5.3.15.18 (0.16.24): quicker start, and a stop that keeps downloads
 
-Built and tested, not published yet.
+Pushed to the registry. Not public in the app catalogue yet.
 
 ## Cause
 
@@ -159,7 +159,8 @@ own.
 Built on builder.grant on 30 December 2026 from a `git archive` of the pushed commit
 `ab682fa`, with the command in `Dockerfile.start-stop`. The image is
 `sha256:afb2f48bc656f2713d5d4fbd8e0589a698f8833bd6a0953383be426fa5eef293`
-(an OCI index). It has not been pushed.
+(an OCI index). Pushed later that day as `repo.cylo.net/rutorrent:5.3.15.18-0.16.24`; the
+registry returns the same digest.
 
 `release/verify-start-stop-image.sh` passed in release mode. The two other modes of
 `release/start-stop-check.py` then ran next to each other on the same image and passed
