@@ -1,6 +1,6 @@
 # ruTorrent 5.3.15.18 (0.16.24): quicker start, and a stop that keeps downloads
 
-In the app catalogue for admins only. Not public and not the default yet.
+Public in the app catalogue and the default since 30 December 2026.
 
 ## Cause
 
@@ -211,3 +211,10 @@ A small session does not reach the forced kill, so the canary does not repeat th
 whole-download checks. `release/start-stop-check.py` covers those.
 
 The canary instance was uninstalled.
+
+## Publish
+
+2026-12-30 22:00 UTC: `20261230_rutorrent_5_3_15_18_publish.sql` (cylo-api
+`db3af9df`) made 5.3.15.18 (app_versions 1898) the only default and public, and
+moved the app row to 5.3.15.18 / `5.3.15.18-0.16.24`. 5.3.15.17 (1830) stays
+enabled. No installed instance was moved.
