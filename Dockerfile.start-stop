@@ -10,7 +10,8 @@
 #   its services have had up to 25 seconds to stop, and 25 + 10 is more than the
 #   30 seconds before Docker kills the container.
 #
-# release/start-stop-check.py measures all three.
+# release/verify-start-stop-image.sh is the release gate. It runs
+# release/start-stop-check.py, which measures all three.
 #
 # Release build (dedicated builder, from the exact pushed commit):
 #   docker build --builder default --pull --no-cache --platform linux/amd64 \

@@ -32,7 +32,9 @@ users, additional plugins, and a custom mobile ruTorrent UI.
   and `5.3.15.16-0.16.24`, which keeps users' saved layout and interface
   settings across restarts (`-f Dockerfile.webui-settings`), and
   `5.3.15.17-0.16.24`, which keeps the peer and upload limits of a 3.x
-  install (`-f Dockerfile.peer-limits`); see below.
+  install (`-f Dockerfile.peer-limits`), and `5.3.15.18-0.16.24`, which starts
+  sooner with many torrents and keeps the progress of downloads at a stop
+  (`-f Dockerfile.start-stop`); see below.
 - Base runtime: `crazymax/alpine-s6:3.24-3.2.3.0`
 - rTorrent / libtorrent: `0.16.24`
 - ruTorrent: `5.3.15` (upstream commit `fe468360f94b02def11bbf67b16316bbe8081380`, catalogue `5.3.15.4`)
@@ -483,6 +485,29 @@ docker build --builder default --pull --no-cache --platform linux/amd64 \
   -f Dockerfile.peer-limits -t repo.cylo.net/rutorrent:5.3.15.17-0.16.24 . && \
   release/verify-peer-limits-image.sh repo.cylo.net/rutorrent:5.3.15.17-0.16.24 && \
   docker push repo.cylo.net/rutorrent:5.3.15.17-0.16.24
+```
+
+## Quicker start, and a stop that keeps downloads (5.3.15.18)
+
+`Dockerfile.start-stop` builds catalogue `5.3.15.18` / tag `5.3.15.18-0.16.24` from the
+5.3.15.17 digest, copies `05-appbox.sh` and `/tpls/etc/rtorrent/.rtlocal.rc`, and sets
+`S6_KILL_GRACETIME` to 3 seconds. `05-appbox.sh` no longer reads every session file at
+start. `.rtlocal.rc` has one method, `appbox.session_save`, for the regular save and the
+save at a stop: unfinished torrents and those finished in the last hour go first, because
+rTorrent checks all files of a download again if it was killed before that download's first
+save since the start. `S6_SERVICES_GRACETIME` (25 seconds) plus `S6_KILL_GRACETIME` must
+stay below Docker's 30 seconds. Release gate: `release/verify-start-stop-image.sh <image>`
+(filesystem identical to 5.3.15.17 except those files, environment identical except
+`S6_KILL_GRACETIME`, the upgrade notice after an update from the real 3.10-15 image, and
+`release/start-stop-check.py`, which starts and stops 5.3.15.17 and the image with 3,200
+torrents on a slowed disk). It needs sudo without a password. Details in
+`RELEASE-5.3.15.18.md`.
+
+```bash
+docker build --builder default --pull --no-cache --platform linux/amd64 \
+  -f Dockerfile.start-stop -t repo.cylo.net/rutorrent:5.3.15.18-0.16.24 . && \
+  release/verify-start-stop-image.sh repo.cylo.net/rutorrent:5.3.15.18-0.16.24 && \
+  docker push repo.cylo.net/rutorrent:5.3.15.18-0.16.24
 ```
 
 ## Build And Release

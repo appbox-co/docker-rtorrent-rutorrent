@@ -118,9 +118,10 @@ three runs. The changed files logged no save error in any of the three.
 `scripts/session-release-gate.py` was not run: it only accepts 5.3.15.4. Its check
 of the timer line in `scripts/session-test-in-container.py` is updated.
 
-The image, its `release/verify-*-image.sh` gate, the version in `appbox.yml` and the
-release section and "Current Image State" entry in `AGENTS-README.md` belong to the
-release step.
+Release gate: `release/verify-start-stop-image.sh <image>`. It checks that only the two
+files and `S6_KILL_GRACETIME` differ from 5.3.15.17, repeats the login, settings, limits
+and autodl checks of earlier releases, checks the upgrade notice with a real 3.10-15
+install, and runs `release/start-stop-check.py`.
 
 ## Review
 
