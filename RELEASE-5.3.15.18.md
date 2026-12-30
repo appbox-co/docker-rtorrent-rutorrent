@@ -1,6 +1,6 @@
 # ruTorrent 5.3.15.18 (0.16.24): quicker start, and a stop that keeps downloads
 
-Not built or published yet.
+Built and tested, not published yet.
 
 ## Cause
 
@@ -153,3 +153,31 @@ it to pass a bad image, and both had the same main finding: it ran
 `start-stop-check.py` in the background next to its other checks, which could fail a good
 image on timing and leave containers behind after an interrupt. It now runs last, on its
 own.
+
+## Release build
+
+Built on builder.grant on 30 December 2026 from a `git archive` of the pushed commit
+`ab682fa`, with the command in `Dockerfile.start-stop`. The image is
+`sha256:afb2f48bc656f2713d5d4fbd8e0589a698f8833bd6a0953383be426fa5eef293`
+(an OCI index). It has not been pushed.
+
+`release/verify-start-stop-image.sh` passed in release mode. The two other modes of
+`release/start-stop-check.py` then ran next to each other on the same image and passed
+too. 5.3.15.17 → 5.3.15.18:
+
+| | `--delay-ms 23` | `--delay-ms 60` (in the gate) | 60 ms, `--during-save` |
+|---|---|---|---|
+| Services start | 31.1 → 2.0 s | 30.0 → 2.2 s | 31.0 → 2.0 s |
+| rTorrent answers | 36.2 → 7.1 s | 35.3 → 2.3 s | 31.0 → 7.3 s |
+| Stop | 30.4 → 28.8 s | 30.7 → 28.6 s | 30.8 → 28.6 s |
+| Exit code | 137 → 0 | 137 → 0 | 137 → 0 |
+| Whole downloads checked again, of 6 | 3 → 0 | 4 → 0 | 3 → 0 |
+| rTorrent answers after the restart | 31.3 → 5.6 s | 31.0 → 1.5 s | 31.7 → 5.1 s |
+| Upgrade notice on the second start | yes → no | yes → no | yes → no |
+
+All 3,200 torrents came back in every run, without a session save error. In the
+`--during-save` run two of the six downloads lost their newest pieces, 40 and 98 of
+1 MB, which are downloaded again.
+
+An earlier build from `b0815ef`, with the same two files, passed the same checks while
+all of them ran at the same time.
