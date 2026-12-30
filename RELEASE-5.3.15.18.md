@@ -133,7 +133,7 @@ blocking in the code.
   Fixed: one method queues each torrent once per save.
 - Both: this note said that `session-release-gate.py` still applies. Corrected.
 - Both: the image gate, the `appbox.yml` version and the `AGENTS-README.md` entries are
-  missing. Left for the release step, see above.
+  missing. Added in the release step.
 - Opus: the check used unexplained numbers and could retry forever. It now explains
   them, checks the load order and has a deadline.
 - Opus: the README and `.rtlocal.rc` overstated when rTorrent checks a whole file, and
@@ -147,3 +147,9 @@ blocking in the code.
 After the second reading, one more fault turned up in the check itself: it looked for
 save errors after the restart, when rTorrent had already emptied that log. It now looks
 right after the stop, and the three runs in the first table were repeated with it.
+
+The release gate was reviewed separately, by the same two models. Neither found a way for
+it to pass a bad image, and both had the same main finding: it ran
+`start-stop-check.py` in the background next to its other checks, which could fail a good
+image on timing and leave containers behind after an interrupt. It now runs last, on its
+own.

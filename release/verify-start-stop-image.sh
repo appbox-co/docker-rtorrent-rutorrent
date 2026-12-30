@@ -4,11 +4,11 @@
 # Only 05-appbox.sh and the .rtlocal.rc template may differ, identical to the
 # repository files, and in the environment only S6_KILL_GRACETIME.
 # release/start-stop-check.py starts and stops 5.3.15.17 and this image with
-# 3,200 torrents on a slowed disk, at the same time as the other checks. After an
-# update from the real 3.10 image the upgrade notice must print once, and not at
-# all when 5.3.15.17 has already done that update (the control shows 5.3.15.17
-# repeating it and listing the session). The runtime, login, saved settings, peer
-# and upload limits, autodl Backup/Restore and autodl send checks must still pass.
+# 3,200 torrents on a slowed disk. After an update from the real 3.10 image the
+# upgrade notice must print once, and not at all when 5.3.15.17 has already done
+# that update (the control shows 5.3.15.17 repeating it and listing the session).
+# The runtime, login, saved settings, peer and upload limits, autodl Backup/Restore
+# and autodl send checks must still pass.
 #
 # Needs sudo without a password, for start-stop-check.py.
 #
@@ -69,11 +69,8 @@ gate_label="appbox.release-gate=$run_id"
 work_dir=$(mktemp -d)
 gate_containers=""
 gate_volumes=""
-start_stop_pid=""
 
 cleanup() {
-    # start-stop-check.py removes its own containers and disks when it ends.
-    [ -z "$start_stop_pid" ] || wait "$start_stop_pid" || true
     for gate_container in $gate_containers; do
         owner=$(docker inspect --format '{{index .Config.Labels "appbox.release-gate"}}' "$gate_container" 2>/dev/null || true)
         [ "$owner" = "$run_id" ] && docker rm -fv "$gate_container" >/dev/null 2>&1 || true
@@ -387,10 +384,6 @@ cmp -s "$work_dir/fs-removed" "$work_dir/fs-expected-removed" \
     || { diff "$work_dir/fs-expected-removed" "$work_dir/fs-removed" >&2 || true; fail "unexpected filesystem removals or changes"; }
 echo "$(wc -l < "$work_dir/image-fs") entries; changed: $CHANGED_FILES (identical to rootfs/)"
 
-# About five minutes, so it runs next to the checks below.
-sudo -n python3 "$release_dir/start-stop-check.py" "$image_ref" > "$work_dir/start-stop" 2>&1 &
-start_stop_pid=$!
-
 PASSWORD=$(od -An -N18 -tx1 /dev/urandom | tr -d ' \n')
 RUTORRENT_PASSWORD=$PASSWORD
 export PASSWORD RUTORRENT_PASSWORD
@@ -503,11 +496,7 @@ echo "the update from 3.10 printed the notice once, kept its limits and backed u
 docker rm -fv "$run_id-legacy" "$run_id-from310" >/dev/null
 
 echo "== Start and stop with 3,200 torrents on a slowed disk"
-start_stop_status=0
-wait "$start_stop_pid" || start_stop_status=$?
-start_stop_pid=""
-cat "$work_dir/start-stop"
-[ "$start_stop_status" -eq 0 ] || fail "start-stop-check.py failed"
+sudo -n python3 "$release_dir/start-stop-check.py" "$image_ref" || fail "start-stop-check.py failed"
 
 check_registry
 
